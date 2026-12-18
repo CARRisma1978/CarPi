@@ -16,7 +16,7 @@ background parts.
 | Section | What it does |
 |---|---|
 | Fan & power | Settings for the CarPiHAT script (see below), live status: script, CPU temperature, fan, ignition, amp. Fan **Off / On / Auto** (Auto = by CPU temperature, with on/off temperatures, minimum run and check interval), **Test fan** (10 s run), shutdown delay and ignition check interval. Installs, updates and starts the script itself |
-| Display | **Dim** on/off (also a Quick Settings tile), two brightness levels (Level 1–10, notched sliders) for normal and dimmed, linked both ways with Android's brightness slider. Headlights on (ILLUM): dim the screen and/or switch to the dark theme, after the lights have been steady for 3 s |
+| Display | **Dim** on/off (also a Quick Settings tile), two brightness levels (Level 1–10, notched sliders) for normal and dimmed, linked both ways with Android's brightness slider. Headlights on (ILLUM): dim the screen and/or switch to the dark theme, after the lights have been steady for 3 s. **Brightness only works with the Waveshare 7HP-CAPQLED screen** (see below), whose backlight is set over its USB touch connection; other screens will not respond (the dark theme still works) |
 | HW monitor | CPU temperature, fan, per-core CPU bars, RAM and SD card, under-voltage/throttling warning. As a home-screen widget (adjustable background) and/or a floating box over every app (long-press to move). Nine bar colours. A heads-up warning if the CPU reaches 80 °C |
 | Media player | A short pop-up card (album art, title, artist, album) on each track change while the player is not on screen, e.g. over Google Maps. Any player with a media session; Poweramp's album art is read from Poweramp itself. Position, width, duration and art on/off |
 | Steering wheel | Reads the car's resistor-ladder steering-wheel buttons through a USB board (see below): live voltage, learn each button, then a **short** and a **long** press action per button (volume, mute, play/pause, next/previous, open an app or the navigation app, Home, Back, Dim, answer/decline/end a call), with auto-repeat for volume |
@@ -29,7 +29,7 @@ background parts.
 | Part | Detail |
 |---|---|
 | Computer | Raspberry Pi 4 with a Raspberry Pi DAC+ and a **CarPiHAT** (ignition sense, lights input, two 12 V outputs, safe-shutdown latch, RTC) |
-| Screen | Waveshare 7" 1024 × 600 HDMI QLED with USB touch. Its backlight is set over USB (the screen accepts 10, 20 … 100 %) |
+| Screen | **Waveshare 7HP-CAPQLED** (7" 1024 × 600 HDMI QLED, USB touch, USB ID 0eef:0005). CarPi sets its backlight with a command sent to its touch controller over USB (the screen accepts 10, 20 … 100 %). This is specific to this screen: with any other, the Display brightness settings have no effect |
 | Amp and fan | Amp remote on the CarPiHAT's OUT0, a 12 V cooling fan on OUT1 |
 | Steering wheel | SparkFun Pro Micro RP2040 running CircuitPython and `firmware/code.py`: a 2.2 kΩ pull-up to 3.3 V on A0, the wheel's KEY1 wire to A0 and its ground to GND. It streams the voltage (`V=x.xxx`) over USB serial; the app does the decoding, so no reflashing is needed to learn buttons |
 | Phone | For Calls: an Android phone (tested: Pixel 9 Pro, not rooted) with **CarPi Link** (module `link/` in this repo). It pairs with the Pi as a companion device, so Android lets it answer, end and switch calls to the speaker |
