@@ -50,14 +50,17 @@ It logs to `/data/local/tmp/carpihat_ign.log`.
 
 ## Installing
 
-1. Build the APKs (below) or download them from a GitHub Actions run (artifacts
-   `CarPi-build-N` and `CarPi-Link-build-N`).
+1. Download `CarPi-….apk` (for the Pi) and, for Calls, `CarPi-Link-….apk` (for the phone)
+   from the [Releases](https://github.com/CARRisma1978/CarPi/releases/latest) page, or build them (below).
 2. Install CarPi on the Pi and open it. Allow root when Magisk asks (Magisk → Settings →
    Superuser: "Apps and ADB", automatic response "Prompt").
 3. **Fan & power → Install script.**
 4. For Calls: install CarPi Link on the phone, allow its permissions, then **Pair with the car**
-   while the Pi's Bluetooth pairing screen is open. On the phone, turn **Phone calls** off for
-   the Pi (Bluetooth settings), as the Pi has no hands-free role.
+   while the Pi's Bluetooth pairing screen is open.
+5. On the phone, open **Bluetooth settings → the Pi** and turn **Phone calls off**. The Pi has
+   no hands-free role, so with Phone calls on the phone keeps showing *"Problem connecting.
+   Turn device off and back on"*. CarPi's calls don't need it: they go over CarPi Link's own
+   connection, and the call stays on the phone's speaker.
 
 New builds install over old ones and keep their settings.
 
@@ -80,6 +83,11 @@ gradle :app:assembleDebug :link:assembleDebug
 
 The APKs are signed with a fixed key kept in the repository (`app/carpi-debug.keystore`),
 so every build installs over the previous one.
+
+## Licence
+
+CarPi and CarPi Link are free software under the **GNU General Public License v3.0**
+(see `LICENSE`). They come with ABSOLUTELY NO WARRANTY.
 
 ## Thank you
 

@@ -72,8 +72,10 @@ class AboutPanel(activity: Activity) : Panel(activity) {
             "rotdrop/waveshare-ws170120-brightness, for the screen's USB backlight command\n" +
             "CircuitPython by Adafruit (MIT), on the steering-wheel board")
 
-        head("Source code")
-        body("github.com/CARRisma1978/CarPi")
+        head("Licence")
+        body("CarPi is free software under the GNU GPL version 3.0. " +
+            "It comes with ABSOLUTELY NO WARRANTY.\n" +
+            "Source code: github.com/CARRisma1978/CarPi")
 
         // As in CarPi Radio: Export writes Download/CarPi-Settings.cfg, Import reads one back.
         head("Settings")
