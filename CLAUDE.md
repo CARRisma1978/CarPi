@@ -248,7 +248,7 @@ Existing car mic: 3.5 mm mono electret. **Any USB audio device with a playback s
 | Script | `/data/adb/service.d/carpihat_ign.sh` (see 2.6), installed by the CarPi app |
 | User's laptop | Windows 10: Git for Windows 2.56.1, Temurin JDK 17, Android SDK 34, Python 3.14, Notepad++ |
 | OTA updates | KonstaKANG OTA zip in recovery, then reflash Magisk (the script and the app's root features need it) |
-| Known issue | **Wi-Fi sometimes failed to reconnect after boot** (15–18 Dec): the home router refused the Pi (assoc reject status 16) on a DFS 5 GHz channel, and Wi-Fi power save was on. Fixes: the script keeps Wi-Fi power save off (checked every 30 s), and the router's 5 GHz was moved to **channel 36** (non-DFS) on 18 Dec. Watch whether drops stop. Full history and network names in CLAUDE.local.md |
+| Known issue | **Wi-Fi sometimes failed to reconnect after boot** (15–18 Dec): the home router refused the Pi (assoc reject status 16) on a DFS 5 GHz channel, and Wi-Fi power save was on. Fixes: the script keeps Wi-Fi power save off (checked every 30 s), and the router's 5 GHz was moved to **channel 36** (non-DFS) on 18 Dec. **No drops since** (user, 18 Dec): treated as fixed. Full history and network names in CLAUDE.local.md |
 | adb quoting | From PowerShell use `adb shell --% "su -c '...'"` (whole command in one quoted string), otherwise only the first command runs as root |
 
 ---
