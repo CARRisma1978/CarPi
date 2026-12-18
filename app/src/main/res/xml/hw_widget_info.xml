@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- minResizeHeight keeps every row visible; minResizeWidth lets it shrink to the overlay's size (240 dp). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/hw_widget_description"
+    android:initialLayout="@layout/hw_monitor"
+    android:minWidth="240dp"
+    android:minHeight="200dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="200dp"
+    android:previewLayout="@layout/hw_monitor"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="2"
+    android:targetCellHeight="3"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

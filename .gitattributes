@@ -1,0 +1,6 @@
+# Keep text files LF in the repo and working tree (scripts run on the Pi)
+* text=auto eol=lf
+*.png binary
+*.jks binary
+*.keystore binary
+*.bat text eol=crlf

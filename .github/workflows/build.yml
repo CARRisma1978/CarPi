@@ -1,0 +1,62 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish this build as a GitHub release"
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # versionCode = 100 + build number, so every CI build installs over older ones
+      # and over local builds (versionCode 2). If the repo is ever recreated, add an
+      # offset here (as CarPi Radio does) so the number keeps rising.
+      - name: Build number
+        run: echo "BUILD_NUMBER=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarPi-build-${{ env.BUILD_NUMBER }}
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      # CarPi Link, the phone app (link/ module)
+      - name: Upload CarPi Link APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarPi-Link-build-${{ env.BUILD_NUMBER }}
+          path: link/build/outputs/apk/debug/link-debug.apk
+          retention-days: 30
+
+      - name: Publish release
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER="0.1.${BUILD_NUMBER}"
+          cp app/build/outputs/apk/debug/app-debug.apk "CarPi-${VER}.apk"
+          gh release create "v${VER}" "CarPi-${VER}.apk" \
+            --target "$GITHUB_SHA" --title "CarPi ${VER}" \
+            --notes "CarPi for the Raspberry Pi 4 car stereo (LineageOS). Download the APK and install it on the Pi."

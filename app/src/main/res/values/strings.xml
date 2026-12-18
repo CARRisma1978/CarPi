@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CarPi</string>
+    <string name="hw_widget_label">CarPi HW monitor</string>
+    <string name="hw_widget_description">CPU temperature and use, RAM, SD card and fan</string>
+</resources>

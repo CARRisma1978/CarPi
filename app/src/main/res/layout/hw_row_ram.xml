@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+        android:layout_width="52dp"
+        android:layout_height="wrap_content"
+        android:text="RAM"
+        android:textColor="#9E9E9E"
+        android:textSize="13sp" />
+
+    <ProgressBar
+        android:id="@+id/hw_bar_ram"
+        style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="0dp"
+        android:layout_height="8dp"
+        android:layout_weight="1"
+        android:max="100"
+        android:progress="0"
+        android:progressDrawable="@drawable/hw_bar" />
+
+    <TextView
+        android:id="@+id/hw_val_ram"
+        android:layout_width="66dp"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:text="--"
+        android:textColor="#FFFFFF"
+        android:textSize="13sp" />
+</LinearLayout>
