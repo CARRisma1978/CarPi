@@ -63,7 +63,7 @@ object SwcConfig {
             (0 until a.length()).map { i ->
                 val o = a.getJSONObject(i)
                 SwcButton(
-                    o.getString("name").let { if (it == "MODE") "Mode" else it }, o.optDouble("volts", -1.0).toFloat(),
+                    o.getString("name"), o.optDouble("volts", -1.0).toFloat(),
                     SwcAction.of(o.optString("short")), SwcAction.of(o.optString("long")),
                     o.optString("shortApp"), o.optString("longApp"),
                 )

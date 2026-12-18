@@ -19,11 +19,6 @@ class HwWidget : AppWidgetProvider() {
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int,
                                            options: android.os.Bundle) {
-        // Logged so the launcher's cell sizes can be checked with adb logcat -s CarPiHw.
-        android.util.Log.i("CarPiHw", "widget size: width ${options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)}–" +
-            "${options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)} dp, height " +
-            "${options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)}–" +
-            "${options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)} dp")
         update(context, HwMonitor.last)
     }
 

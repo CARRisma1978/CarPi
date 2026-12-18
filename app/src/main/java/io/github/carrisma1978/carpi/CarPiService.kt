@@ -22,8 +22,9 @@ import io.github.carrisma1978.carpi.monitor.HwOverlay
 import io.github.carrisma1978.carpi.swc.SwcEngine
 
 /**
- * The always-on "CarPi service". For now it links Android's brightness slider to the
- * screen's USB backlight; later features (headlights, widget, SWC...) will live here too.
+ * The always-on "CarPi service". It links Android's brightness slider to the screen's
+ * USB backlight and runs the HW monitor, the steering-wheel board, the call link to the
+ * phone and the hot CPU warning.
  */
 class CarPiService : Service() {
     private val sliderObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {

@@ -137,11 +137,7 @@ class Prefs(context: Context) {
     /** Raw editor, for Import settings. */
     fun edit(): SharedPreferences.Editor = sp.edit()
 
-    // Generic helpers for features that store simple values.
-    fun getInt(key: String, default: Int) = sp.getInt(key, default)
-    fun putInt(key: String, value: Int) = sp.edit().putInt(key, value).apply()
-    fun getBool(key: String, default: Boolean) = sp.getBoolean(key, default)
-    fun putBool(key: String, value: Boolean) = sp.edit().putBoolean(key, value).apply()
+    // Generic string helpers (steering-wheel settings, stored as JSON).
     fun getString(key: String, default: String?) = sp.getString(key, default)
     fun putString(key: String, value: String?) = sp.edit().putString(key, value).apply()
 

@@ -90,20 +90,19 @@ object MediaWatcher {
     private fun onTrack(c: MediaController, md: MediaMetadata?, announce: Boolean) {
         val ctx = app ?: return
         md ?: return
-        val title = md.getString(MediaMetadata.METADATA_KEY_TITLE) ?: md.description?.title?.toString() ?: return
+        val title = md.getString(MediaMetadata.METADATA_KEY_TITLE) ?: md.description.title?.toString() ?: return
         val artist = md.getString(MediaMetadata.METADATA_KEY_ARTIST)
-            ?: md.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: md.description?.subtitle?.toString() ?: ""
+            ?: md.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: md.description.subtitle?.toString() ?: ""
         val album = md.getString(MediaMetadata.METADATA_KEY_ALBUM) ?: ""
         // Players put the art in different places: a bitmap, or a link (URI) to load.
         val art = md.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
             ?: md.getBitmap(MediaMetadata.METADATA_KEY_ART)
             ?: md.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
-            ?: md.description?.iconBitmap
+            ?: md.description.iconBitmap
         val artUri = md.getString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI)
             ?: md.getString(MediaMetadata.METADATA_KEY_ART_URI)
             ?: md.getString(MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI)
-            ?: md.description?.iconUri?.toString()
-        if (announce) Log.i(TAG, "${c.packageName} metadata: ${md.keySet().sorted()}, art ${art != null}, uri $artUri")
+            ?: md.description.iconUri?.toString()
         val track = Track(c.packageName, title, artist, album, art, artUri)
 
         val prefs = Prefs(ctx)
