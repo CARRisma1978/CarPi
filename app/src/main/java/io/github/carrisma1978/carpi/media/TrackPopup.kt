@@ -72,7 +72,7 @@ object TrackPopup {
                     background = GradientDrawable().apply {
                         setColor(Color.argb(255, 50, 50, 50)); cornerRadius = dp(8).toFloat()
                     }
-                    if (t.art != null) setImageBitmap(t.art) else setImageResource(R.drawable.ic_carpi)
+                    if (t.art != null) setImageBitmap(t.art) else setImageResource(R.drawable.ic_app)
                 }
                 artView = iv
                 addView(iv, LinearLayout.LayoutParams(dp(70), dp(70)).apply { marginEnd = dp(14) })
