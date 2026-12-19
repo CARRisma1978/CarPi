@@ -207,9 +207,9 @@ Added by the user on 14 Dec 2026. Replaces the **BT Music** app on the old Xtron
 | Audio | DAC+ line out → **Pioneer GM-DX104** 4-channel amp (own 15A fuse; gain at minimum; FILTER OFF; remote from OUT0) |
 | SDR | Nooelec NESDR SMArt v5 (R820T) for CarPi Radio |
 | GPS | USB GPS `/dev/ttyACM0`, 1 Hz |
-| USB hub | Official Raspberry Pi USB 3 Hub, self-powered via USB-C from the converter |
+| USB hub | Official Raspberry Pi USB 3 Hub, self-powered via USB-C from the converter. **19 Dec:** the Nooelec dongle (hub port 1-1.4.1) dropped and reconnected once by itself (GPS and hub stayed connected, no under-voltage). Cables swapped with the music stick's for diagnosis; if it drops again, suspect the port or the dongle's plug. CarPi Radio 1.074 no longer opens on a reconnect |
 | DC-DC | **CPT 15W**: 12V → 5V 3A across **two USB-A outputs** (1 → hub, 2 → screen Power Only). Fed from **ACC**, so screen + hub go off the moment the ignition is off |
-| Storage | SD card (Android) + 128 GB USB stick (music, m4a) |
+| Storage | SD card (Android) + 128 GB USB stick (music, m4a). **19 Dec: the SanDisk stick is faulty** (gone into write-protect mode, mounts read-only; music still plays). User is replacing it soon |
 | Planned | **SparkFun Pro Micro RP2040** (SWC; maybe battery voltage). Possibly an input-only USB mic (see 3.4) |
 | Spare | Olimex USB-CAP (2 × 1000 µF inline USB) |
 
