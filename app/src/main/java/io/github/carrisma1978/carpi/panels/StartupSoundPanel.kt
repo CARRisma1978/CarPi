@@ -14,17 +14,44 @@ import android.widget.Switch
 import android.widget.TextView
 import io.github.carrisma1978.carpi.Prefs
 import io.github.carrisma1978.carpi.R
+import io.github.carrisma1978.carpi.startup.BootAnimView
+import io.github.carrisma1978.carpi.startup.BootAnimation
 import io.github.carrisma1978.carpi.startup.StartupSound
 import kotlin.concurrent.thread
 
-/** Start-up sound: on/off, the sound (Android's sounds or a file), its volume, wait after the amp. */
+/**
+ * Boot: the boot animation (LineageOS's own, built-in ones or a file, via a Magisk module),
+ * then the start-up sound: on/off, the sound (notification sounds or a file), its volume,
+ * wait after the amp.
+ */
 class StartupSoundPanel(activity: Activity) : Panel(activity) {
     private val prefs = Prefs(activity)
     private lateinit var soundText: TextView
+    private lateinit var animText: TextView
+    private lateinit var animPreview: BootAnimView
+    private var chosenAnim: BootAnimation.Choice? = null
 
     override fun createView(): View = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
 
+        // ----- Boot animation -----
+        addView(text("Boot animation", 20f, bold = true))
+        animText = text("…", 16f)
+        addView(animText)
+        animPreview = BootAnimView(activity)
+        addView(animPreview, LinearLayout.LayoutParams(dp(480), dp(281)).apply { topMargin = dp(8) })
+        addView(text("Preview: the black box is the whole screen.", 14f, dim = true))
+        addView(LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(8), 0, 0)
+            addView(button("Choose an animation…") { chooseAnimation() })
+            addView(button("Play on screen") { playOnScreen() },
+                LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
+        })
+        loadAnimation()
+
+        // ----- Start-up sound -----
+        addView(text("Start-up sound", 20f, bold = true).apply { setPadding(0, dp(28), 0, 0) })
         addView(Switch(activity).apply {
             text = "Play a sound when CarPi starts"
             textSize = 18f
@@ -65,7 +92,97 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         }
     }
 
-    override fun onHidden() { StartupSound.stop(activity) }
+    override fun onHidden() { StartupSound.stop(activity); animPreview.stop() }
+
+    // ----- boot animation -----
+
+    /** Reads what is chosen (root) and shows it with its preview. */
+    private fun loadAnimation() = thread(isDaemon = true) {
+        val s = BootAnimation.state(activity)
+        val f = BootAnimation.fileFor(activity, s.chosen)
+        activity.runOnUiThread {
+            chosenAnim = s.chosen
+            animText.text = s.chosen.name + if (s.inUse) "  (in use)" else "  (from the next start-up)"
+            animPreview.play(f, "No preview available")
+        }
+    }
+
+    /** CarPi's list: LineageOS's own, the built-in ones, your file; or choose a new file. */
+    private fun chooseAnimation() {
+        val choices = BootAnimation.choices(activity)
+        val labels = (choices.map { it.name } + "Choose a file…").toTypedArray()
+        val current = choices.indexOfFirst { it.id == chosenAnim?.id }
+        var dialog: AlertDialog? = null
+        dialog = AlertDialog.Builder(activity)
+            .setTitle("Boot animation")
+            .setSingleChoiceItems(labels, current) { _, i ->
+                dialog?.dismiss()
+                if (i == choices.size) chooseAnimationFile() else applyAnimation(choices[i])
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun applyAnimation(c: BootAnimation.Choice) = thread(isDaemon = true) {
+        val err = BootAnimation.apply(activity, c)
+        activity.runOnUiThread {
+            if (err != null) toast("Could not set it: $err")
+            else toast("${c.name}: shows from the next start-up")
+            loadAnimation()
+        }
+    }
+
+    private fun chooseAnimationFile() {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("application/zip")
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+            // Opens in the boot-animations folder (made if missing) rather than Downloads.
+            .putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI,
+                Uri.parse("content://com.android.externalstorage.documents/document/primary%3A" + BootAnimation.FOLDER))
+        try { activity.startActivityForResult(i, REQUEST_ANIM) }
+        catch (e: Exception) { toast("No file picker on this device") }
+    }
+
+    /** A bootanimation.zip of your own: checked (and repacked if needed), kept, then used. */
+    private fun onAnimationFile(uri: Uri) {
+        val name = fileName(uri)
+        toast("Checking $name…")
+        thread(isDaemon = true) {
+            val tmp = java.io.File(activity.cacheDir, "bootanim_in.zip")
+            val ready = java.io.File(activity.cacheDir, "bootanim_ready.zip")
+            val err = try {
+                activity.contentResolver.openInputStream(uri)!!.use { input ->
+                    tmp.outputStream().use { out ->
+                        if (input.copyTo(out) > BootAnimation.MAX_BYTES) throw IllegalStateException("it is over 100 MB")
+                    }
+                }
+                BootAnimation.prepare(tmp, ready)?.let { throw IllegalStateException(it) }
+                BootAnimation.keepCustom(activity, ready, name)
+                BootAnimation.apply(activity, BootAnimation.Choice("file", "Your file: $name"))
+            } catch (e: Exception) { e.message ?: "could not read it" }
+            tmp.delete(); ready.delete()
+            activity.runOnUiThread {
+                if (err != null) toast("Can't use $name: $err")
+                else toast("$name: shows from the next start-up")
+                loadAnimation()
+            }
+        }
+    }
+
+    /** Android's own player, full screen, for 10 seconds: exactly as at start-up. */
+    private fun playOnScreen() {
+        val c = chosenAnim ?: return
+        val f = BootAnimation.fileFor(activity, c)
+        if (f == null) { toast("Nothing to play yet"); return }
+        toast("Playing for 10 seconds…")
+        thread(isDaemon = true) {
+            val err = BootAnimation.playOnScreen(f)
+            if (err != null) activity.runOnUiThread { toast("Could not play it: $err") }
+        }
+    }
+
+    // ----- start-up sound -----
 
     private fun showSound() {
         soundText.text = prefs.startupName.ifEmpty { "None chosen yet" }
@@ -107,7 +224,7 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
     private fun chooseSound() {
         val sounds = StartupSound.systemSounds(activity)
         if (sounds.isEmpty()) { toast("No sounds found on this device"); return }
-        val labels = sounds.map { "${it.group}: ${it.title}" }.toTypedArray()
+        val labels = sounds.map { it.title }.toTypedArray()
         var picked = sounds.indexOfFirst { it.uri == prefs.startupUri }
         AlertDialog.Builder(activity)
             .setTitle("Choose a sound (tap to hear it)")
@@ -139,7 +256,9 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode != REQUEST_FILE || resultCode != Activity.RESULT_OK) return
+        if (resultCode != Activity.RESULT_OK) return
+        if (requestCode == REQUEST_ANIM) { data?.data?.let { onAnimationFile(it) }; return }
+        if (requestCode != REQUEST_FILE) return
         val uri = data?.data ?: return
         // Copy it into CarPi's own storage: at start-up the Downloads/documents providers are
         // not ready yet ("setDataSource failed"), but CarPi's own files always are.
@@ -176,6 +295,7 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
 
     private companion object {
         const val REQUEST_FILE = 41
+        const val REQUEST_ANIM = 42
         const val MAX_FILE_BYTES = 20L * 1024 * 1024
     }
 }

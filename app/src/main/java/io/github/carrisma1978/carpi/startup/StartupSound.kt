@@ -37,13 +37,11 @@ object StartupSound {
     @Volatile var lastResult = ""; private set
     private var reporting = false   // the sound now playing is the start-up one
 
-    /** All of Android's notification, alarm and ringtone sounds, grouped by type. */
+    /** Android's notification sounds (alarms and ringtones were dropped from the list, user request 19 Dec). */
     fun systemSounds(ctx: Context): List<Sound> {
         val out = mutableListOf<Sound>()
         for ((type, group) in listOf(
             RingtoneManager.TYPE_NOTIFICATION to "Notification",
-            RingtoneManager.TYPE_ALARM to "Alarm",
-            RingtoneManager.TYPE_RINGTONE to "Ringtone",
         )) {
             try {
                 val rm = RingtoneManager(ctx).apply { setType(type) }

@@ -19,7 +19,7 @@ enum class Section(val id: String, val title: String) {
     FAN_POWER("fan_power", "Fan & power"),
     HW_MONITOR("hw_monitor", "HW monitor"),
     POWERAMP("poweramp", "Media player"),
-    STARTUP_SOUND("startup_sound", "Start-up sound"),
+    STARTUP_SOUND("startup_sound", "Boot"),
     ABOUT("about", "About");
 
     fun createPanel(activity: Activity): Panel = when (this) {
