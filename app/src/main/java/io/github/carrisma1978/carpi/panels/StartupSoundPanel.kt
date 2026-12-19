@@ -30,6 +30,12 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
     private lateinit var animText: TextView
     private lateinit var animPreview: BootAnimView
     private var chosenAnim: BootAnimation.Choice? = null
+    private lateinit var useRow: LinearLayout
+    /** The one being previewed before it is used (null = showing the chosen one). */
+    private var previewing: BootAnimation.Choice? = null
+    private var previewFile: java.io.File? = null
+    /** A new file being previewed: kept as "your file" only when it is used. */
+    private var pendingName: String? = null
 
     override fun createView(): View = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
@@ -48,6 +54,16 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
             addView(button("Play on screen") { playOnScreen() },
                 LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
         })
+        // Shown while previewing one that isn't chosen yet.
+        useRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(8), 0, 0)
+            visibility = View.GONE
+            addView(button("Use this animation") { usePreviewed() })
+            addView(button("Cancel") { cancelPreview() },
+                LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
+        }
+        addView(useRow)
         loadAnimation()
 
         // ----- Start-up sound -----
@@ -102,10 +118,41 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         val f = BootAnimation.fileFor(activity, s.chosen)
         activity.runOnUiThread {
             chosenAnim = s.chosen
+            previewing = null; previewFile = null; pendingName = null
+            useRow.visibility = View.GONE
             animText.text = s.chosen.name + if (s.inUse) "  (in use)" else "  (from the next start-up)"
             animPreview.play(f, "No preview available")
         }
     }
+
+    /** Shows [c] ([file]) in the preview, not yet chosen: Use this animation / Cancel. */
+    private fun preview(c: BootAnimation.Choice, file: java.io.File?) {
+        previewing = c; previewFile = file
+        animText.text = "Preview: ${c.name}  (not chosen yet)"
+        animPreview.play(file, "No preview available")
+        useRow.visibility = View.VISIBLE
+    }
+
+    private fun usePreviewed() {
+        val c = previewing ?: return
+        val pending = pendingName
+        val file = previewFile
+        thread(isDaemon = true) {
+            val err = try {
+                if (pending != null && file != null) {
+                    BootAnimation.keepCustom(activity, file, pending)
+                    BootAnimation.apply(activity, BootAnimation.Choice("file", "Your file: $pending"))
+                } else BootAnimation.apply(activity, c)
+            } catch (e: Exception) { e.message ?: "could not keep the file" }
+            activity.runOnUiThread {
+                if (err != null) toast("Could not set it: $err")
+                else toast("${c.name}: shows from the next start-up")
+                loadAnimation()
+            }
+        }
+    }
+
+    private fun cancelPreview() = loadAnimation()
 
     /** CarPi's list: LineageOS's own, the built-in ones, your file; or choose a new file. */
     private fun chooseAnimation() {
@@ -117,19 +164,20 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
             .setTitle("Boot animation")
             .setSingleChoiceItems(labels, current) { _, i ->
                 dialog?.dismiss()
-                if (i == choices.size) chooseAnimationFile() else applyAnimation(choices[i])
+                when {
+                    i == choices.size -> chooseAnimationFile()
+                    choices[i].id == chosenAnim?.id -> cancelPreview()   // the chosen one: nothing to preview
+                    else -> {
+                        val c = choices[i]
+                        thread(isDaemon = true) {
+                            val f = BootAnimation.fileFor(activity, c)
+                            activity.runOnUiThread { pendingName = null; preview(c, f) }
+                        }
+                    }
+                }
             }
             .setNegativeButton("Cancel", null)
             .show()
-    }
-
-    private fun applyAnimation(c: BootAnimation.Choice) = thread(isDaemon = true) {
-        val err = BootAnimation.apply(activity, c)
-        activity.runOnUiThread {
-            if (err != null) toast("Could not set it: $err")
-            else toast("${c.name}: shows from the next start-up")
-            loadAnimation()
-        }
     }
 
     private fun chooseAnimationFile() {
@@ -144,36 +192,34 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         catch (e: Exception) { toast("No file picker on this device") }
     }
 
-    /** A bootanimation.zip of your own: checked (and repacked if needed), kept, then used. */
+    /** A bootanimation.zip of your own: checked (and repacked if needed), then previewed. */
     private fun onAnimationFile(uri: Uri) {
         val name = fileName(uri)
         toast("Checking $name…")
         thread(isDaemon = true) {
             val tmp = java.io.File(activity.cacheDir, "bootanim_in.zip")
-            val ready = java.io.File(activity.cacheDir, "bootanim_ready.zip")
+            val ready = java.io.File(activity.cacheDir, "bootanim_pending.zip")
             val err = try {
                 activity.contentResolver.openInputStream(uri)!!.use { input ->
                     tmp.outputStream().use { out ->
                         if (input.copyTo(out) > BootAnimation.MAX_BYTES) throw IllegalStateException("it is over 100 MB")
                     }
                 }
-                BootAnimation.prepare(tmp, ready)?.let { throw IllegalStateException(it) }
-                BootAnimation.keepCustom(activity, ready, name)
-                BootAnimation.apply(activity, BootAnimation.Choice("file", "Your file: $name"))
+                BootAnimation.prepare(tmp, ready)
             } catch (e: Exception) { e.message ?: "could not read it" }
-            tmp.delete(); ready.delete()
+            tmp.delete()
             activity.runOnUiThread {
-                if (err != null) toast("Can't use $name: $err")
-                else toast("$name: shows from the next start-up")
-                loadAnimation()
+                if (err != null) { ready.delete(); toast("Can't use $name: $err"); return@runOnUiThread }
+                pendingName = name
+                preview(BootAnimation.Choice("pending", "Your file: $name"), ready)
             }
         }
     }
 
     /** Android's own player, full screen, for 10 seconds: exactly as at start-up. */
     private fun playOnScreen() {
-        val c = chosenAnim ?: return
-        val f = BootAnimation.fileFor(activity, c)
+        // The one in the preview: being tried out, or the chosen one.
+        val f = if (previewing != null) previewFile else chosenAnim?.let { BootAnimation.fileFor(activity, it) }
         if (f == null) { toast("Nothing to play yet"); return }
         toast("Playing for 10 seconds…")
         thread(isDaemon = true) {
