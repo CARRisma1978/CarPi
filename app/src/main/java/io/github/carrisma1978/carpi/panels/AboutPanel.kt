@@ -34,8 +34,9 @@ class AboutPanel(activity: Activity) : Panel(activity) {
         addView(LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(ImageView(activity).apply { setImageResource(R.drawable.ic_carpi) },
-                LinearLayout.LayoutParams(dp(96), dp(96)))
+            // The night logo, see-through, on the navy page (720 × 240: 330 × 110 dp).
+            addView(ImageView(activity).apply { setImageResource(R.drawable.carpi_logo) },
+                LinearLayout.LayoutParams(dp(330), dp(110)))
             addView(LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(24), 0, 0, 0)

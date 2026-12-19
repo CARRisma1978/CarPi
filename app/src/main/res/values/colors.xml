@@ -3,6 +3,8 @@
     <color name="icon_background">#FFFFFF</color>
     <color name="bg">#000000</color>
     <color name="menu_bg">#141414</color>
+    <!-- The night logo's background: CarPi's side menu and the About page -->
+    <color name="navy">#0B1020</color>
     <color name="menu_selected">#C2185B</color>
     <color name="divider">#2A2A2A</color>
     <color name="text">#FFFFFF</color>

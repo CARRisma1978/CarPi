@@ -25,6 +25,7 @@ class MainActivity : Activity() {
     private lateinit var prefs: Prefs
     private lateinit var panelTitle: TextView
     private lateinit var panelHost: FrameLayout
+    private lateinit var panelArea: View
     private val menuRows = mutableMapOf<Section, TextView>()
     private var current: Section? = null
     private var currentPanel: Panel? = null
@@ -66,10 +67,11 @@ class MainActivity : Activity() {
 
         menuRows.forEach { (s, row) ->
             val on = s == section
-            row.setBackgroundColor(getColor(if (on) R.color.menu_selected else R.color.menu_bg))
+            row.setBackgroundColor(getColor(if (on) R.color.menu_selected else R.color.navy))
             row.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         }
 
+        panelArea.setBackgroundColor(getColor(if (section == Section.ABOUT) R.color.navy else R.color.bg))
         panelTitle.text = section.title
         val panel = section.createPanel(this)
         panelHost.removeAllViews()
@@ -88,22 +90,14 @@ class MainActivity : Activity() {
 
     private fun buildMenu(): View = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setBackgroundColor(getColor(R.color.menu_bg))
+        setBackgroundColor(getColor(R.color.navy))
 
-        addView(LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), 0, dp(16), 0)
-            addView(ImageView(context).apply { setImageResource(R.drawable.ic_carpi) },
-                LinearLayout.LayoutParams(dp(36), dp(36)))
-            addView(TextView(context).apply {
-                text = getString(R.string.app_name)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
-                setTextColor(getColor(R.color.text))
-                typeface = Typeface.DEFAULT_BOLD
-                setPadding(dp(12), 0, 0, 0)
-            })
-        }, LinearLayout.LayoutParams(MATCH_PARENT, dp(64)))
+        // The night logo (it says "CarPi"), trimmed to the car: 720 × 240, so 240 × 80 dp.
+        addView(ImageView(context).apply {
+            setImageResource(R.drawable.carpi_logo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = getString(R.string.app_name)
+        }, LinearLayout.LayoutParams(MATCH_PARENT, dp(80)))
 
         val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         for (section in prefs.menuOrder) {
@@ -154,6 +148,7 @@ class MainActivity : Activity() {
     }
 
     private fun buildPanelArea(): View = LinearLayout(this).apply {
+        panelArea = this
         orientation = LinearLayout.VERTICAL
         setPadding(dp(32), 0, dp(32), 0)
         panelTitle = TextView(context).apply {
