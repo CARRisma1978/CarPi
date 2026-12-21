@@ -18,10 +18,10 @@ background parts.
 | Fan & power | Settings for the CarPiHAT script (see below), live status: script, CPU temperature, fan, ignition, amp. Fan **Off / On / Auto** (Auto = by CPU temperature, with on/off temperatures, minimum run and check interval), **Test fan** (10 s run), shutdown delay and ignition check interval. Installs, updates and starts the script itself |
 | Display | **Dim** on/off (also a Quick Settings tile), two brightness levels (Level 1–10, notched sliders) for normal and dimmed, linked both ways with Android's brightness slider. Headlights on (ILLUM): dim the screen and/or switch to the dark theme, after the lights have been steady for 3 s. **Brightness only works with the Waveshare 7HP-CAPQLED screen** (see below), whose backlight is set over its USB touch connection; other screens will not respond (the dark theme still works) |
 | HW monitor | CPU temperature, fan, per-core CPU bars, RAM and SD card, under-voltage/throttling warning. As a home-screen widget (adjustable background) and/or a floating box over every app (long-press to move). Nine bar colours. A heads-up warning if the CPU reaches 80 °C |
-| Media player | A short pop-up card (album art, title, artist, album) on each track change while the player is not on screen, e.g. over Google Maps. Any player with a media session; Poweramp's album art is read from Poweramp itself. Position, width, duration and art on/off |
+| Media player | A short pop-up card (album art, title, artist, album) on each track change while the player is not on screen, e.g. over Google Maps. Any player with a media session; Poweramp's album art is read from Poweramp itself. Position, width, duration and art on/off. CarPi Radio is left out (it shows its own station info) |
 | Steering wheel | Reads the car's resistor-ladder steering-wheel buttons through a USB board (see below): live voltage, learn each button, then a **short** and a **long** press action per button (volume, mute, play/pause, next/previous, open an app or the navigation app, Home, Back, Dim, answer/decline/end a call), with auto-repeat for volume |
 | Calls | Hands-free calling with the phone: the phone keeps the call (its own mic and speaker), CarPi shows a call card over any app with the caller's name and big **Accept** / **Decline** / **End** buttons, and pauses the music. Needs the phone app (see below). Card width slider |
-| Boot | **Boot animation**: LineageOS's own or a `bootanimation.zip` of your own (from the `boot-animations` folder; checked, and repacked uncompressed if needed), with a preview and a full-screen **Play on screen**. Installed as a small Magisk module (`carpi_bootanim`), so the system partition is never changed; choosing LineageOS (default) removes it. Shows from the next start-up. Four optional CarPi animations for the 1024×600 screen (shine, pulse, drive, scan) can be downloaded from the [Boot animations](https://github.com/CARRisma1978/CarPi/releases/tag/boot-animations) release. **Start-up sound**: plays when the stereo starts, once the amp is on: one of Android's notification sounds or a file of your own (wav, ogg, mp3), with its own volume and a wait after the amp comes on |
+| Boot | **Boot animation**: LineageOS's own or a `bootanimation.zip` of your own (from the `boot-animations` folder; checked, and repacked uncompressed if needed), with a preview and a full-screen **Play on screen**. Installed as a small Magisk module (`carpi_bootanim`), so the system partition is never changed; choosing LineageOS (default) removes it. Shows from the next start-up. Four optional CarPi animations for the 1024×600 screen (shine, pulse, drive, scan) can be downloaded from the [Boot animations](https://github.com/CARRisma1978/CarPi/releases/tag/boot-animations) release. **Start-up apps**: a tick list of the apps Android starts at boot (through their boot receivers). Unticking one switches off only its boot receivers, not the app, so it still works when opened; warning lines for apps that are better left on, notes for receivers that also do other jobs and for apps with a home-screen widget (they still start for it), and when each app started at the last start-up. Saved in Export / Import settings. **Start-up sound**: plays when the stereo starts, once the amp is on: one of Android's notification sounds or a file of your own (wav, ogg, mp3), with its own volume and a wait after the amp comes on |
 | About | Version and device details; **Export / Import settings** to `Download/CarPi-Settings.cfg` (plain text) |
 
 ## Hardware it was made for
@@ -35,7 +35,7 @@ background parts.
 | Phone | For Calls: an Android phone (tested: Pixel 9 Pro, not rooted) with **CarPi Link** (module `link/` in this repo). It pairs with the Pi as a companion device, so Android lets it answer, end and switch calls to the speaker |
 
 Root (Magisk) is needed: CarPi uses it for the backlight, the fan/power script, CPU
-readings, and to grant its own permissions.
+readings, the boot animation, Start-up apps, and to grant its own permissions.
 
 ## The CarPiHAT script
 
@@ -79,7 +79,7 @@ gradle :app:assembleDebug :link:assembleDebug
 | CarPi Link (phone) | `link/` |
 | CarPiHAT script (bundled into the app) | `scripts/carpihat_ign.sh` |
 | Steering-wheel board firmware | `firmware/code.py` |
-| Icon sources | `icon/` |
+| App icon and logo | `app/src/main/res/drawable-nodpi` (`icon/` holds the earlier raspberry icon, no longer used) |
 
 The APKs are signed with a fixed key kept in the repository (`app/carpi-debug.keystore`),
 so every build installs over the previous one.
