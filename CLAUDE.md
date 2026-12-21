@@ -1,4 +1,4 @@
-﻿# CarPi (multifunction car app): handover for Claude Code
+# CarPi (multifunction car app): handover for Claude Code
 
 Written 14 Dec 2026 from the claude.ai project "Pi 4 Android Car Stereo". Put this file in the root of the new **CarPi** repo so Claude Code reads it automatically.
 CarPi Radio (FM/DAB, repo `CARRisma1978/CarPi-Radio`) is **finished** and is a separate app; keep it working.
