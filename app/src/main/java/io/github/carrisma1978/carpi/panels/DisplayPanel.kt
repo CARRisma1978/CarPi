@@ -37,7 +37,7 @@ class DisplayPanel(activity: Activity) : Panel(activity) {
         orientation = LinearLayout.VERTICAL
 
         dimSwitch = Switch(activity).apply {
-            text = "Dim the screen"
+            text = "Dim the Screen"
             textSize = 22f
             setTextColor(activity.getColor(R.color.text))
             isChecked = prefs.dimOn
@@ -51,7 +51,7 @@ class DisplayPanel(activity: Activity) : Panel(activity) {
         addView(text("The screen has ten brightness levels: 1 is the darkest, 10 the brightest. " +
             "Android's brightness slider changes the level in use, and moves when Dim is switched.", 14f, dim = true))
         // Level 1-10 = the backlight's 10, 20 ... 100 % (the only values the screen accepts).
-        dimBar = levelSlider(this, "When dimmed", "Brightness with Dim on") {
+        dimBar = levelSlider(this, "When Dimmed", "Brightness with Dim on") {
             prefs.dimLevel = Dimmer.fromStep(it); if (prefs.dimOn) Dimmer.apply(activity, ::done)
         }
         normalBar = levelSlider(this, "Normal", "Brightness with Dim off") {
@@ -63,7 +63,7 @@ class DisplayPanel(activity: Activity) : Panel(activity) {
 
         if (Build.VERSION.SDK_INT >= 33) {
             addView(Button(activity).apply {
-                text = "Add Dim tile to Quick Settings"
+                text = "Add Dim Tile to Quick Settings"
                 isAllCaps = false
                 textSize = 18f
                 setOnClickListener { addTile() }
@@ -81,10 +81,10 @@ class DisplayPanel(activity: Activity) : Panel(activity) {
         })
         addView(text("When the headlights have been on for 3 s; undone when they go off. " +
                 "The Dim tile still works in between.", 14f, dim = true))
-        addView(optionSwitch("Dim the screen", prefs.nightDim) {
+        addView(optionSwitch("Dim the Screen", prefs.nightDim) {
             prefs.nightDim = it; NightMode.onOptionChanged(activity, dim = it)
         })
-        addView(optionSwitch("Dark theme", prefs.nightDark) {
+        addView(optionSwitch("Dark Theme", prefs.nightDark) {
             prefs.nightDark = it; NightMode.onOptionChanged(activity, dark = it)
         })
     }

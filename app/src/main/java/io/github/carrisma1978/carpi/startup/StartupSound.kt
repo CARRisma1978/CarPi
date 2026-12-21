@@ -73,8 +73,12 @@ object StartupSound {
             val mp = MediaPlayer()
             mp.setAudioAttributes(attrs)
             mp.setDataSource(ctx, Uri.parse(uri))
-            mp.setOnCompletionListener { result("played to the end"); reporting = false; stopNow(ctx) }
+            mp.setOnCompletionListener {
+                if (reporting) bootDone?.countDown()
+                result("played to the end"); reporting = false; stopNow(ctx)
+            }
             mp.setOnErrorListener { _, what, extra ->
+                if (reporting) bootDone?.countDown()
                 Log.w(TAG, "play error $what/$extra"); result("player error $what/$extra"); reporting = false; stopNow(ctx); true
             }
             mp.prepare()
@@ -108,8 +112,12 @@ object StartupSound {
         Log.i(TAG, s)
     }
 
+    /** Counted down when the start-up sound stops (so the message can follow it). */
+    @Volatile private var bootDone: java.util.concurrent.CountDownLatch? = null
+
     private fun stopNow(ctx: Context) {
         if (player != null && reporting) result("stopped before the end")
+        if (reporting) bootDone?.countDown()
         reporting = false
         val mp = player
         player = null
@@ -121,11 +129,31 @@ object StartupSound {
         focus = null
     }
 
-    /** At boot: wait for the amp, then play the chosen sound once. */
+    /** Plays the start-up sound and waits until it has finished (up to 2 minutes). */
+    private fun playAtBootAndWait(ctx: Context, prefs: Prefs) {
+        val latch = java.util.concurrent.CountDownLatch(1)
+        bootDone = latch
+        play(ctx, prefs.startupUri, prefs.startupVolume, atBoot = true)
+        latch.await(120, java.util.concurrent.TimeUnit.SECONDS)
+        bootDone = null
+    }
+
+    /** At boot: wait for the amp, then play the sound and/or say the message, in the chosen order. */
     fun onBoot(context: Context) {
         val ctx = context.applicationContext
         val prefs = Prefs(ctx)
-        if (!prefs.startupOn || prefs.startupUri.isEmpty()) return
+        val order = when (prefs.startupMode) {
+            "sound" -> listOf("sound")
+            "message" -> listOf("message")
+            "sound_message" -> listOf("sound", "message")
+            "message_sound" -> listOf("message", "sound")
+            else -> return
+        }.filter { it != "sound" || prefs.startupUri.isNotEmpty() }
+        if (order.isEmpty()) return
+        // Speech Services takes ~15 s to start at boot: start it now, during the amp wait.
+        val warm = if ("message" in order) thread(name = "CarPiSpeechWarm") {
+            Log.i(TAG, "speech engine " + if (StartupSpeech.warmUp(ctx, prefs.startupVoice)) "ready" else "not ready")
+        } else null
         thread(name = "CarPiStartup") {
             val start = SystemClock.elapsedRealtime()
             var ampOn = false
@@ -138,9 +166,37 @@ object StartupSound {
             Thread.sleep(prefs.startupDelay.coerceIn(0, 10) * 1000L)
             lastPlayed = java.text.SimpleDateFormat("d MMM HH:mm:ss", java.util.Locale.UK).format(java.util.Date()) +
                 if (ampOn) " (amp was on)" else " (amp not on)"
-            Log.i(TAG, "playing ${prefs.startupName}")
             lastResult = ""
-            play(ctx, prefs.startupUri, prefs.startupVolume, atBoot = true)
+            // Both play only once the speech engine is ready, so they follow each other closely.
+            if (warm != null) {
+                warm.join(90_000)
+                reporting = true
+                result("speech ready ${(SystemClock.elapsedRealtime() - start) / 1000} s after CarPi started")
+                reporting = false
+            }
+            for (item in order) {
+                if (item == "sound") {
+                    Log.i(TAG, "playing ${prefs.startupName}")
+                    playAtBootAndWait(ctx, prefs)
+                } else {
+                    // The greeting needs the right time: the RTC has no battery, so wait a little
+                    // for network time; if it doesn't come, the greeting is left out.
+                    if (prefs.startupGreeting) {
+                        val until = SystemClock.elapsedRealtime() + CLOCK_WAIT_MS
+                        while (!StartupSpeech.clockSet(ctx) && SystemClock.elapsedRealtime() < until) Thread.sleep(1000)
+                    }
+                    val clockOk = StartupSpeech.clockSet(ctx)
+                    val text = StartupSpeech.text(ctx, prefs.startupMessage, prefs.startupGreeting)
+                    val err = StartupSpeech.speak(ctx, text, prefs.startupVoice, prefs.startupVolume)
+                    reporting = true
+                    result(err?.let { "message: $it" } ?: ("message spoken" +
+                        if (prefs.startupGreeting && !clockOk) " (greeting left out: clock not set yet)" else ""))
+                    reporting = false
+                }
+            }
         }
     }
+
+    /** Longest extra wait for network time before the greeting is left out. */
+    private const val CLOCK_WAIT_MS = 20_000L
 }

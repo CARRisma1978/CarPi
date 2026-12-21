@@ -92,6 +92,30 @@ class Prefs(context: Context) {
     var startupDelay: Int
         get() = sp.getInt("startup_delay", 2)
         set(value) = sp.edit().putInt("startup_delay", value).apply()
+    /**
+     * What plays at start-up, in order: "off", "sound", "message", "sound_message", "message_sound".
+     * Before the spoken message existed there was only the on/off switch (startup_on).
+     */
+    var startupMode: String
+        get() = sp.getString("startup_mode", null) ?: if (startupOn) "sound" else "off"
+        set(value) = sp.edit().putString("startup_mode", value).putBoolean("startup_on", value != "off").apply()
+    /** The words spoken at start-up. */
+    var startupMessage: String
+        get() = sp.getString("startup_message", "Systems online. Welcome Adam") ?: ""
+        set(value) = sp.edit().putString("startup_message", value).apply()
+    /** Start the message with "Good morning / afternoon / evening". */
+    var startupGreeting: Boolean
+        get() = sp.getBoolean("startup_greeting", false)
+        set(value) = sp.edit().putBoolean("startup_greeting", value).apply()
+    /** Text-to-speech voice name; "" = Android's default voice. */
+    var startupVoice: String
+        get() = sp.getString("startup_voice", "") ?: ""
+        set(value) = sp.edit().putString("startup_voice", value).apply()
+
+    // Fan icon in the status bar (a silent notification while the fan runs)
+    var fanIconOn: Boolean
+        get() = sp.getBoolean("fan_icon_on", true)
+        set(value) = sp.edit().putBoolean("fan_icon_on", value).apply()
 
     // Calls (CarPi Link)
     var callCardOn: Boolean

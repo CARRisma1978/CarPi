@@ -7,21 +7,21 @@ import org.json.JSONObject
 /** What a press can do. LAUNCH uses SwcButton.shortApp / longApp. REPEAT (long press only) repeats the short action while held. */
 enum class SwcAction(val label: String) {
     NONE("Nothing"),
-    VOL_UP("Volume up"),
-    VOL_DOWN("Volume down"),
-    MUTE("Mute on/off"),
-    PLAY_PAUSE("Play / pause"),
-    NEXT("Next track"),
-    PREVIOUS("Previous track"),
-    LAUNCH("Open an app…"),
-    NAV("Open navigation app"),
+    VOL_UP("Volume Up"),
+    VOL_DOWN("Volume Down"),
+    MUTE("Mute On/Off"),
+    PLAY_PAUSE("Play / Pause"),
+    NEXT("Next Track"),
+    PREVIOUS("Previous Track"),
+    LAUNCH("Open an App…"),
+    NAV("Open Navigation App"),
     HOME("Home"),
     BACK("Back"),
-    DIM("Screen dim on/off"),
-    CALL_ANSWER("Answer call"),
-    CALL_DECLINE("Decline / end call"),
-    CALL_ANSWER_END("Answer / end call"),
-    REPEAT("Repeat short press while held");
+    DIM("Screen Dim On/Off"),
+    CALL_ANSWER("Answer Call"),
+    CALL_DECLINE("Decline / End Call"),
+    CALL_ANSWER_END("Answer / End Call"),
+    REPEAT("Repeat Short Press While Held");
 
     companion object {
         fun of(name: String?) = values().firstOrNull { it.name == name } ?: NONE

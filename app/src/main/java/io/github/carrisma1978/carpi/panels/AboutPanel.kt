@@ -47,20 +47,20 @@ class AboutPanel(activity: Activity) : Panel(activity) {
             })
         })
 
-        head("Designed for")
+        head("Designed For")
         body("Raspberry Pi 4 running LineageOS 24 (Android 17), 1024 × 600 touch screen\n" +
             "CarPiHAT V1.1: ignition, headlights, amp remote and fan\n" +
             "Waveshare 7HP-CAPQLED screen (USB backlight)\n" +
             "SparkFun Pro Micro RP2040 for the steering-wheel buttons\n" +
             "Hands-free calls with CarPi Link or Adam's Pixel 9 Pro App on the phone")
 
-        head("This device")
+        head("This Device")
         deviceText = body("")
         addView(text("Root", 16f).apply { setPadding(0, dp(6), 0, 0) })
         rootStatus = text("", 16f)
         addView(rootStatus)
         checkButton = Button(activity).apply {
-            text = "Check root again"
+            text = "Check Root Again"
             isAllCaps = false
             setOnClickListener { checkRoot() }
         }
@@ -68,7 +68,7 @@ class AboutPanel(activity: Activity) : Panel(activity) {
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(8) })
 
-        head("Thank you")
+        head("Thank You")
         body("Material Design icons by Google (Apache-2.0), for the call buttons\n" +
             "rotdrop/waveshare-ws170120-brightness, for the screen's USB backlight command\n" +
             "CircuitPython by Adafruit (MIT), on the steering-wheel board")
@@ -87,9 +87,9 @@ class AboutPanel(activity: Activity) : Panel(activity) {
                 text = t; isAllCaps = false; textSize = 17f
                 setOnClickListener { onClick() }
             }
-            addView(small("Export settings") { exportSettings() },
+            addView(small("Export Settings") { exportSettings() },
                 LinearLayout.LayoutParams(0, dp(56), 1f).apply { marginEnd = dp(10) })
-            addView(small("Import settings") { pickImport() }, LinearLayout.LayoutParams(0, dp(56), 1f))
+            addView(small("Import Settings") { pickImport() }, LinearLayout.LayoutParams(0, dp(56), 1f))
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10); bottomMargin = dp(24) })
     }

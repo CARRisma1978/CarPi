@@ -30,7 +30,7 @@ class CallsPanel(activity: Activity) : Panel(activity) {
         addView(callText)
 
         addView(Switch(activity).apply {
-            text = "Show the call card"
+            text = "Show the Call Card"
             textSize = 18f
             setTextColor(activity.getColor(R.color.text))
             isChecked = prefs.callCardOn
@@ -51,7 +51,7 @@ class CallsPanel(activity: Activity) : Panel(activity) {
             setPadding(0, dp(14), 0, dp(4))
             addView(LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(text("Card width", 18f))
+                addView(text("Card Width", 18f))
                 addView(text("Of the screen", 13f, dim = true))
             }, LinearLayout.LayoutParams(dp(130), LinearLayout.LayoutParams.WRAP_CONTENT))
             addView(SeekBar(activity).apply {
@@ -71,14 +71,14 @@ class CallsPanel(activity: Activity) : Panel(activity) {
         })
 
         addView(Button(activity).apply {
-            text = "Show test card"
+            text = "Show Test Card"
             isAllCaps = false
             textSize = 16f
             setOnClickListener { CallCard.showTest(activity) }
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(14) })
 
-        addView(text("Setting up", 18f, bold = true).apply { setPadding(0, dp(22), 0, dp(2)) })
+        addView(text("Setting Up", 18f, bold = true).apply { setPadding(0, dp(22), 0, dp(2)) })
         addView(text("Install CarPi Link on the phone, allow its permissions, then tap " +
             "\"Pair with the car\" there and choose this CarPi. The phone connects by itself " +
             "whenever it is in range.", 14f, dim = true))

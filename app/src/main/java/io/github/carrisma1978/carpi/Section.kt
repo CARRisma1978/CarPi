@@ -13,12 +13,12 @@ import io.github.carrisma1978.carpi.panels.SwcPanel
 
 /** The side-menu sections, in their default menu order (the user can re-order them by drag and drop). */
 enum class Section(val id: String, val title: String) {
-    SWC("swc", "Steering wheel"),
+    SWC("swc", "Steering Wheel"),
     CALLS("calls", "Calls"),
     DISPLAY("display", "Display"),
-    FAN_POWER("fan_power", "Fan & power"),
-    HW_MONITOR("hw_monitor", "HW monitor"),
-    POWERAMP("poweramp", "Media player"),
+    FAN_POWER("fan_power", "Fan & Power"),
+    HW_MONITOR("hw_monitor", "HW Monitor"),
+    POWERAMP("poweramp", "Media Player"),
     STARTUP_SOUND("startup_sound", "Boot"),
     ABOUT("about", "About");
 

@@ -18,6 +18,7 @@ import io.github.carrisma1978.carpi.startup.BootApps
 import io.github.carrisma1978.carpi.startup.BootAnimView
 import io.github.carrisma1978.carpi.startup.BootAnimation
 import io.github.carrisma1978.carpi.startup.StartupSound
+import io.github.carrisma1978.carpi.startup.StartupSpeech
 import kotlin.concurrent.thread
 
 /**
@@ -29,6 +30,8 @@ import kotlin.concurrent.thread
 class StartupSoundPanel(activity: Activity) : Panel(activity) {
     private val prefs = Prefs(activity)
     private lateinit var soundText: TextView
+    private lateinit var voiceText: TextView
+    private lateinit var modeButton: Button
     private lateinit var animText: TextView
     private lateinit var animPreview: BootAnimView
     private var chosenAnim: BootAnimation.Choice? = null
@@ -47,7 +50,7 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         orientation = LinearLayout.VERTICAL
 
         // ----- Boot animation -----
-        addView(text("Boot animation", 20f, bold = true))
+        addView(text("Boot Animation", 20f, bold = true))
         animText = text("…", 16f)
         addView(animText)
         animPreview = BootAnimView(activity)
@@ -56,8 +59,8 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         addView(LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(8), 0, 0)
-            addView(button("Choose an animation…") { chooseAnimation() })
-            addView(button("Play on screen") { playOnScreen() },
+            addView(button("Choose an Animation…") { chooseAnimation() })
+            addView(button("Play on Screen") { playOnScreen() },
                 LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
         })
         // Shown while previewing one that isn't chosen yet.
@@ -65,7 +68,7 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(8), 0, 0)
             visibility = View.GONE
-            addView(button("Use this animation") { usePreviewed() })
+            addView(button("Use This Animation") { usePreviewed() })
             addView(button("Cancel") { cancelPreview() },
                 LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
         }
@@ -73,29 +76,23 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         loadAnimation()
 
         // ----- Start-up apps -----
-        addView(text("Start-up apps", 20f, bold = true).apply { setPadding(0, dp(28), 0, 0) })
+        addView(text("Start-up Apps", 20f, bold = true).apply { setPadding(0, dp(28), 0, 0) })
         appsText = text("…", 16f)
         addView(appsText)
         timesText = text("", 14f, dim = true).apply { visibility = View.GONE }
         addView(timesText)
-        addView(button("Choose apps…") { chooseApps() },
+        addView(button("Choose Apps…") { chooseApps() },
             LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(8) })
         addView(text("Changes take effect at the next start-up. Apps still work normally when you open them.",
             14f, dim = true))
         loadApps()
 
-        // ----- Start-up sound -----
-        addView(text("Start-up sound", 20f, bold = true).apply { setPadding(0, dp(28), 0, 0) })
-        addView(Switch(activity).apply {
-            text = "Play a sound when CarPi starts"
-            textSize = 18f
-            setTextColor(activity.getColor(R.color.text))
-            isChecked = prefs.startupOn
-            setPadding(0, dp(4), 0, dp(4))
-            setOnCheckedChangeListener { _, on -> prefs.startupOn = on }
-        })
-        addView(text("Plays once the amp is on (the script switches it on after start-up), through the DAC+.",
+        // ----- Start-up sound and message -----
+        addView(text("Start-up Sound and Message", 20f, bold = true).apply { setPadding(0, dp(28), 0, 0) })
+        addView(text("Played once the amp is on (the script switches it on after start-up), through the DAC+.",
             14f, dim = true))
+        modeButton = button(modeLabel(prefs.startupMode) + "  ▾") { chooseMode() }
+        addView(modeButton, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(8) })
 
         addView(text("Sound", 18f, bold = true).apply { setPadding(0, dp(18), 0, dp(2)) })
         soundText = text("", 16f)
@@ -104,18 +101,53 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         addView(LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(8), 0, 0)
-            addView(button("Choose a sound…") { chooseSound() })
-            addView(button("Choose a file…") { chooseFile() },
+            addView(button("Choose a Notification…") { chooseSound() })
+            addView(button("Choose a File…") { chooseFile() },
                 LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
-            addView(button("Play / stop") {
+            addView(button("Play / Stop") {
                 if (StartupSound.isPlaying) StartupSound.stop(activity)
                 else StartupSound.play(activity, prefs.startupUri, prefs.startupVolume)
             }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
         })
 
-        addView(stepper("Volume", "Just for the start-up sound; the media volume is put back after.",
+        addView(text("Message", 18f, bold = true).apply { setPadding(0, dp(18), 0, dp(2)) })
+        addView(android.widget.EditText(activity).apply {
+            setText(prefs.startupMessage)
+            textSize = 17f
+            setTextColor(activity.getColor(R.color.text))
+            setSingleLine(true)
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(s: android.text.Editable?) { prefs.startupMessage = s?.toString() ?: "" }
+            })
+        }, LinearLayout.LayoutParams(dp(520), WRAP_CONTENT))
+        addView(Switch(activity).apply {
+            text = "Start With \"Good Morning / Afternoon / Evening\""
+            textSize = 17f
+            setTextColor(activity.getColor(R.color.text))
+            isChecked = prefs.startupGreeting
+            setPadding(0, dp(6), 0, dp(2))
+            setOnCheckedChangeListener { _, on -> prefs.startupGreeting = on }
+        })
+        addView(text("Only once the clock has been set by the network; otherwise the greeting is left out.",
+            14f, dim = true))
+        voiceText = text("Voice: …", 16f).apply { setPadding(0, dp(10), 0, 0) }
+        addView(voiceText)
+        showVoice()
+        addView(LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(8), 0, 0)
+            addView(button("Choose a Voice…") { chooseVoice() })
+            addView(button("Say It") { sayIt() },
+                LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
+        })
+        addView(text("Speed and pitch follow Android's Settings → Text-to-speech output.", 14f, dim = true))
+
+        addView(stepper("Volume", "For the sound and the message; the media volume is put back after.",
             prefs.startupVolume, 5, 100, 5, "%") { prefs.startupVolume = it })
-        addView(stepper("Wait after the amp comes on", "Gives the amp time to be ready.",
+        addView(stepper("Wait After the Amp Comes On", "Gives the amp time to be ready.",
             prefs.startupDelay, 0, 10, 1, "s") { prefs.startupDelay = it })
 
         if (StartupSound.lastPlayed.isNotEmpty()) {
@@ -126,7 +158,7 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         }
     }
 
-    override fun onHidden() { StartupSound.stop(activity); animPreview.stop() }
+    override fun onHidden() { StartupSound.stop(activity); StartupSpeech.stop(); animPreview.stop() }
 
     // ----- boot animation -----
 
@@ -175,11 +207,11 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
     /** CarPi's list: LineageOS's own, the built-in ones, your file; or choose a new file. */
     private fun chooseAnimation() {
         val choices = BootAnimation.choices(activity)
-        val labels = (choices.map { it.name } + "Choose a file…").toTypedArray()
+        val labels = (choices.map { it.name } + "Choose a File…").toTypedArray()
         val current = choices.indexOfFirst { it.id == chosenAnim?.id }
         var dialog: AlertDialog? = null
         dialog = AlertDialog.Builder(activity)
-            .setTitle("Boot animation")
+            .setTitle("Boot Animation")
             .setSingleChoiceItems(labels, current) { _, i ->
                 dialog?.dismiss()
                 when {
@@ -281,8 +313,8 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         var showSystem = false
         var byTime = false
         val rows = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
-        val sortName = text("name", 15f)
-        val sortTime = text("start time", 15f)
+        val sortName = text("Name", 15f)
+        val sortTime = text("Start Time", 15f)
         fun fill() {
             sortName.setTextColor(activity.getColor(if (byTime) R.color.text_dim else R.color.menu_selected))
             sortTime.setTextColor(activity.getColor(if (byTime) R.color.menu_selected else R.color.text_dim))
@@ -296,7 +328,7 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(20), dp(4), dp(20), dp(4))
             addView(Switch(activity).apply {
-                text = "Show system apps"
+                text = "Show System Apps"
                 textSize = 15f
                 setTextColor(activity.getColor(R.color.text))
                 setOnCheckedChangeListener { _, on -> showSystem = on; fill() }
@@ -315,7 +347,7 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         }
         fill()
         AlertDialog.Builder(activity)
-            .setTitle("Start-up apps")
+            .setTitle("Start-up Apps")
             .setView(body)
             .setPositiveButton("Close", null)
             .setOnDismissListener { showAppsSummary() }
@@ -367,7 +399,7 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
                         .setTitle("Stop ${a.label} starting at boot?")
                         .setMessage(a.warning + if (a.also.isNotEmpty())
                             "\n\nThis also handles ${a.also.joinToString(", ")}: that will stop too." else "")
-                        .setPositiveButton("Stop it") { _, _ -> apply() }
+                        .setPositiveButton("Stop It") { _, _ -> apply() }
                         .setNegativeButton("Cancel") { _, _ -> revert() }
                         .setOnCancelListener { revert() }
                         .show()
@@ -376,7 +408,71 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         })
     }
 
-    // ----- start-up sound -----
+    // ----- start-up sound and message -----
+
+    private val modes = listOf(
+        "off" to "Nothing",
+        "sound" to "Sound Only",
+        "message" to "Message Only",
+        "sound_message" to "Sound, Then Message",
+        "message_sound" to "Message, Then Sound",
+    )
+
+    private fun modeLabel(id: String) = modes.firstOrNull { it.first == id }?.second ?: "Nothing"
+
+    private fun chooseMode() {
+        val current = modes.indexOfFirst { it.first == prefs.startupMode }
+        AlertDialog.Builder(activity)
+            .setTitle("At Start-up, Play")
+            .setSingleChoiceItems(modes.map { it.second }.toTypedArray(), current) { d, i ->
+                prefs.startupMode = modes[i].first
+                modeButton.text = modes[i].second + "  ▾"
+                d.dismiss()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun showVoice() = thread(isDaemon = true) {
+        val label = StartupSpeech.label(activity, prefs.startupVoice)
+        activity.runOnUiThread { voiceText.text = "Voice: English (UK) · $label" }
+    }
+
+    /** English (UK) voices: tap one to hear it, OK to choose it. */
+    private fun chooseVoice() {
+        toast("Reading the voices…")
+        thread(isDaemon = true) {
+            val voices = StartupSpeech.voices(activity)
+            activity.runOnUiThread {
+                if (voices.isEmpty()) { toast("No English (UK) voices found"); return@runOnUiThread }
+                val all = listOf(StartupSpeech.VoiceItem("", "Android's Default Voice")) + voices
+                var picked = all.indexOfFirst { it.name == prefs.startupVoice }
+                AlertDialog.Builder(activity)
+                    .setTitle("Choose a Voice (Tap to Hear It)")
+                    .setSingleChoiceItems(all.map { it.label }.toTypedArray(), picked) { _, i ->
+                        picked = i
+                        say(all[i].name)
+                    }
+                    .setPositiveButton("OK") { _, _ ->
+                        StartupSpeech.stop()
+                        if (picked >= 0) { prefs.startupVoice = all[picked].name; showVoice() }
+                    }
+                    .setNegativeButton("Cancel") { _, _ -> StartupSpeech.stop() }
+                    .setOnCancelListener { StartupSpeech.stop() }
+                    .show()
+            }
+        }
+    }
+
+    private fun sayIt() = say(prefs.startupVoice)
+
+    /** Says the message (with the greeting, if on) in [voice], as at start-up. */
+    private fun say(voice: String) = thread(isDaemon = true) {
+        StartupSpeech.stop()
+        val text = StartupSpeech.text(activity, prefs.startupMessage, prefs.startupGreeting)
+        val err = StartupSpeech.speak(activity, text, voice, prefs.startupVolume)
+        if (err != null && err != "speech did not finish") activity.runOnUiThread { toast("Could not say it: $err") }
+    }
 
     private fun showSound() {
         soundText.text = prefs.startupName.ifEmpty { "None chosen yet" }
@@ -421,7 +517,7 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         val labels = sounds.map { it.title }.toTypedArray()
         var picked = sounds.indexOfFirst { it.uri == prefs.startupUri }
         AlertDialog.Builder(activity)
-            .setTitle("Choose a sound (tap to hear it)")
+            .setTitle("Choose a Notification (Tap to Hear It)")
             .setSingleChoiceItems(labels, picked) { _, i ->
                 picked = i
                 StartupSound.play(activity, sounds[i].uri, prefs.startupVolume)

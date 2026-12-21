@@ -43,7 +43,12 @@ class CarPiService : Service() {
         HwOverlay.sync(this)
         SwcEngine.start(this)
         CallLink.start(this)
+        // The hot warning and the fan icon are notifications: Android 13+ needs this permission
+        // (never asked for, so they were silently dropped). Granted with root, like the others.
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            Thread { Root.run("pm grant $packageName android.permission.POST_NOTIFICATIONS") }.start()
         HotWarning.start(this)
+        io.github.carrisma1978.carpi.monitor.FanIcon.start(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int) = START_STICKY
@@ -52,6 +57,7 @@ class CarPiService : Service() {
         HwOverlay.hide(this)
         HwMonitor.stop()
         HotWarning.stop()
+        io.github.carrisma1978.carpi.monitor.FanIcon.stop(this)
         contentResolver.unregisterContentObserver(sliderObserver)
         super.onDestroy()
     }

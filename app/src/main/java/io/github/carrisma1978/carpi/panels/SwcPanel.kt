@@ -86,8 +86,8 @@ class SwcPanel(activity: Activity) : Panel(activity) {
             addView(text("Button", 14f, dim = true), LinearLayout.LayoutParams(dp(100), WRAP_CONTENT))
             addView(text("Level", 14f, dim = true), LinearLayout.LayoutParams(dp(70), WRAP_CONTENT))
             addView(View(activity), LinearLayout.LayoutParams(dp(100), 1))
-            addView(text("Short press", 14f, dim = true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            addView(text("Long press (hold)", 14f, dim = true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            addView(text("Short Press", 14f, dim = true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            addView(text("Long Press (Hold)", 14f, dim = true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         })
         rows = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         addView(rows)
@@ -98,19 +98,19 @@ class SwcPanel(activity: Activity) : Panel(activity) {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(10), 0, 0)
-            addView(text("No button", 17f), LinearLayout.LayoutParams(dp(100), WRAP_CONTENT))
+            addView(text("No Button", 17f), LinearLayout.LayoutParams(dp(100), WRAP_CONTENT))
             idleText = text("", 17f)
             addView(idleText, LinearLayout.LayoutParams(dp(70), WRAP_CONTENT))
             addView(smallButton("Learn") { startLearn(-1) }, LinearLayout.LayoutParams(dp(92), dp(48)))
             addView(View(activity), LinearLayout.LayoutParams(0, 1, 1f))
-            addView(smallButton("+ Add button") { addButton() }, LinearLayout.LayoutParams(WRAP_CONTENT, dp(48)))
+            addView(smallButton("+ Add Button") { addButton() }, LinearLayout.LayoutParams(WRAP_CONTENT, dp(48)))
         })
         // Navigation app for "Open navigation app"
         addView(LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(10), 0, 0)
-            addView(text("Navigation app", 17f), LinearLayout.LayoutParams(dp(170), WRAP_CONTENT))
+            addView(text("Navigation App", 17f), LinearLayout.LayoutParams(dp(170), WRAP_CONTENT))
             navButton = smallButton(navLabel()) { pickNavApp() }
             addView(navButton, LinearLayout.LayoutParams(dp(260), dp(48)))
             addView(text("  Used by \"Open navigation app\"", 13f, dim = true))
@@ -161,7 +161,7 @@ class SwcPanel(activity: Activity) : Panel(activity) {
     private fun pickAction(i: Int, long: Boolean) {
         val options = SwcAction.values().filter { long || it != SwcAction.REPEAT }
         AlertDialog.Builder(activity)
-            .setTitle("${buttons[i].name}: ${if (long) "long press" else "short press"}")
+            .setTitle("${buttons[i].name}: ${if (long) "Long Press" else "Short Press"}")
             .setItems(options.map { it.label }.toTypedArray()) { _, which ->
                 val a = options[which]
                 if (a == SwcAction.LAUNCH) pickApp(i, long) else update(i) {
@@ -173,7 +173,7 @@ class SwcPanel(activity: Activity) : Panel(activity) {
     private fun pickApp(i: Int, long: Boolean) {
         val apps = SwcActions.launcherApps(activity).filter { it.first != activity.packageName }
         AlertDialog.Builder(activity)
-            .setTitle("Open which app?")
+            .setTitle("Open Which App?")
             .setItems(apps.map { it.second }.toTypedArray()) { _, which ->
                 val pkg = apps[which].first
                 update(i) {
@@ -195,7 +195,7 @@ class SwcPanel(activity: Activity) : Panel(activity) {
     private fun pickNavApp() {
         val apps = SwcActions.navApps(activity).ifEmpty { SwcActions.launcherApps(activity) }
         AlertDialog.Builder(activity)
-            .setTitle("Navigation app")
+            .setTitle("Navigation App")
             .setItems(apps.map { it.second }.toTypedArray()) { _, which ->
                 SwcConfig.setNavApp(prefs, apps[which].first)
                 navButton.text = navLabel()
@@ -204,7 +204,7 @@ class SwcPanel(activity: Activity) : Panel(activity) {
 
     private fun rename(i: Int) {
         val edit = EditText(activity).apply { setText(buttons[i].name); setSelectAllOnFocus(true) }
-        AlertDialog.Builder(activity).setTitle("Button name").setView(edit)
+        AlertDialog.Builder(activity).setTitle("Button Name").setView(edit)
             .setPositiveButton("OK") { _, _ ->
                 val n = edit.text.toString().trim()
                 if (n.isNotEmpty()) update(i) { it.copy(name = n) }
@@ -220,7 +220,7 @@ class SwcPanel(activity: Activity) : Panel(activity) {
 
     private fun addButton() {
         val edit = EditText(activity).apply { hint = "Name" }
-        AlertDialog.Builder(activity).setTitle("New button").setView(edit)
+        AlertDialog.Builder(activity).setTitle("New Button").setView(edit)
             .setPositiveButton("Add") { _, _ ->
                 val n = edit.text.toString().trim()
                 if (n.isNotEmpty()) { buttons.add(SwcButton(n)); save() }

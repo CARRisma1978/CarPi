@@ -35,7 +35,7 @@ class MediaPlayerPanel(activity: Activity) : Panel(activity) {
     override fun createView(): View = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
 
-        addView(text("Now playing", 18f, bold = true))
+        addView(text("Now Playing", 18f, bold = true))
         nowText = text("Nothing playing yet.", 16f, dim = true).apply { setPadding(0, dp(2), 0, dp(8)) }
         addView(nowText)
 
@@ -45,7 +45,7 @@ class MediaPlayerPanel(activity: Activity) : Panel(activity) {
             accessText = text("", 16f)
             addView(accessText, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             accessButton = Button(activity).apply {
-                text = "Allow access"
+                text = "Allow Access"
                 isAllCaps = false
                 textSize = 16f
                 setOnClickListener { allowAccess() }
@@ -54,7 +54,7 @@ class MediaPlayerPanel(activity: Activity) : Panel(activity) {
         })
 
         addView(Switch(activity).apply {
-            text = "Show a popup when the track changes"
+            text = "Show a Popup When the Track Changes"
             textSize = 18f
             setTextColor(activity.getColor(R.color.text))
             isChecked = prefs.popupOn
@@ -65,7 +65,7 @@ class MediaPlayerPanel(activity: Activity) : Panel(activity) {
 
         // Player
         addView(text("Player", 18f, bold = true).apply { setPadding(0, dp(18), 0, dp(2)) })
-        val players = listOf("" to "Any player") + playerApps().map { it to label(it) }
+        val players = listOf("" to "Any Player") + playerApps().map { it to label(it) }
         addView(RadioGroup(activity).apply {
             orientation = RadioGroup.VERTICAL
             players.forEach { (pkg, name) ->
@@ -77,7 +77,7 @@ class MediaPlayerPanel(activity: Activity) : Panel(activity) {
         addView(text("Position", 18f, bold = true).apply { setPadding(0, dp(18), 0, dp(2)) })
         addView(RadioGroup(activity).apply {
             orientation = RadioGroup.HORIZONTAL
-            listOf("Near the top", "Centre", "Near the bottom").forEachIndexed { i, name ->
+            listOf("Near the Top", "Centre", "Near the Bottom").forEachIndexed { i, name ->
                 addView(radio(name, prefs.popupPosition == i) { prefs.popupPosition = i })
             }
         })
@@ -93,7 +93,7 @@ class MediaPlayerPanel(activity: Activity) : Panel(activity) {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(14), 0, dp(4))
-            addView(text("Show for", 18f), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            addView(text("Show For", 18f), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             addView(Button(activity).apply { text = "−"; textSize = 18f; setOnClickListener { change(-1) } },
                 LinearLayout.LayoutParams(dp(64), dp(52)))
             addView(secsText, LinearLayout.LayoutParams(dp(90), WRAP_CONTENT))
@@ -131,7 +131,7 @@ class MediaPlayerPanel(activity: Activity) : Panel(activity) {
         })
 
         addView(Switch(activity).apply {
-            text = "Show album art"
+            text = "Show Album Art"
             textSize = 18f
             setTextColor(activity.getColor(R.color.text))
             isChecked = prefs.popupArt
@@ -140,7 +140,7 @@ class MediaPlayerPanel(activity: Activity) : Panel(activity) {
         })
 
         addView(Button(activity).apply {
-            text = "Show test popup"
+            text = "Show Test Popup"
             isAllCaps = false
             textSize = 18f
             setOnClickListener { testPopup() }

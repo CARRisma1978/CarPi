@@ -105,7 +105,7 @@ class FanPowerPanel(activity: Activity) : Panel(activity) {
                 setOnCheckedChangeListener { _, id -> if (!settingMode) setMode(id - MODE_ID_BASE) }
             }
             addView(modeGroup, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            addView(button("Test fan") { testFan() })
+            addView(button("Test Fan") { testFan() })
         })
         modeHint = text("", 13f, dim = true)
         addView(modeHint)
@@ -122,7 +122,7 @@ class FanPowerPanel(activity: Activity) : Panel(activity) {
             saveButton = button("Save") { save() }
             addView(saveButton)
             // The fan mode is saved as soon as it is picked, so these leave it alone.
-            addView(button("Undo changes") { values.putAll(saved); refreshValues() })
+            addView(button("Undo Changes") { values.putAll(saved); refreshValues() })
             addView(button("Defaults") {
                 values.putAll(CarConf.defaults() - "FAN_MODE"); refreshValues()
             })
@@ -325,9 +325,9 @@ class FanPowerPanel(activity: Activity) : Panel(activity) {
                 ScriptState.RUNNING -> ""
             }
             scriptButton.text = when (state) {
-                ScriptState.MISSING -> "Install script"
-                ScriptState.UPDATE -> "Update script"
-                else -> "Start script"
+                ScriptState.MISSING -> "Install Script"
+                ScriptState.UPDATE -> "Update Script"
+                else -> "Start Script"
             }
             scriptButton.isEnabled = true
         }

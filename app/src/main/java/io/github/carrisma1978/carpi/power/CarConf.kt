@@ -20,12 +20,12 @@ object CarConf {
     )
 
     val SETTINGS = listOf(
-        Setting("FAN_ON", "Fan on at", "°C", "Fan starts at or above this CPU temperature", 50, 30, 85, 1),
-        Setting("FAN_OFF", "Fan off below", "°C", "Fan stops below this (must be lower than Fan on)", 40, 25, 80, 1),
-        Setting("FAN_MIN_RUN", "Fan minimum run", "s", "Once started, the fan runs at least this long", 120, 0, 600, 10),
-        Setting("FAN_CHECK", "Fan check every", "s", "Time between temperature checks", 15, 5, 120, 5),
-        Setting("DELAY", "Shutdown delay", "s", "Ignition off this long before Android shuts down", 10, 5, 120, 1),
-        Setting("POLL", "Ignition check every", "s", "Time between ignition checks", 2, 1, 10, 1),
+        Setting("FAN_ON", "Fan On at", "°C", "Fan starts at or above this CPU temperature", 50, 30, 85, 1),
+        Setting("FAN_OFF", "Fan Off Below", "°C", "Fan stops below this (must be lower than Fan On)", 40, 25, 80, 1),
+        Setting("FAN_MIN_RUN", "Fan Minimum Run", "s", "Once started, the fan runs at least this long", 120, 0, 600, 10),
+        Setting("FAN_CHECK", "Fan Check Every", "s", "Time between temperature checks", 15, 5, 120, 5),
+        Setting("DELAY", "Shutdown Delay", "s", "Ignition off this long before Android shuts down", 10, 5, 120, 1),
+        Setting("POLL", "Ignition Check Every", "s", "Time between ignition checks", 2, 1, 10, 1),
         // Shown as the Off / On / Auto buttons, not as a +/- row.
         Setting("FAN_MODE", "Fan", "", "0 off, 1 always on, 2 auto", 2, 0, 2, 1),
     )
@@ -46,7 +46,7 @@ object CarConf {
             val x = v[s.key] ?: return "${s.label} is missing"
             if (x < s.min || x > s.max) return "${s.label} must be ${s.min}–${s.max} ${s.unit}"
         }
-        if (v.getValue("FAN_OFF") >= v.getValue("FAN_ON")) return "Fan off must be lower than Fan on"
+        if (v.getValue("FAN_OFF") >= v.getValue("FAN_ON")) return "Fan Off must be lower than Fan On"
         return null
     }
 

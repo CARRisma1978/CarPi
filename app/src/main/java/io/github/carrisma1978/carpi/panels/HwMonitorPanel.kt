@@ -15,6 +15,7 @@ import android.widget.Switch
 import android.widget.TextView
 import io.github.carrisma1978.carpi.Prefs
 import io.github.carrisma1978.carpi.R
+import io.github.carrisma1978.carpi.monitor.FanIcon
 import io.github.carrisma1978.carpi.monitor.HwMonitor
 import io.github.carrisma1978.carpi.monitor.HwOverlay
 import io.github.carrisma1978.carpi.monitor.HwSnapshot
@@ -55,7 +56,7 @@ class HwMonitorPanel(activity: Activity) : Panel(activity) {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), 0, 0, 0)
 
-            stepRow(this, "Update every", "While the screen is on", "s", 2, 5, 1, prefs.hwInterval) {
+            stepRow(this, "Update Every", "While the screen is on", "s", 2, 5, 1, prefs.hwInterval) {
                 prefs.hwInterval = it; HwMonitor.refreshNow()
             }
             stepRow(this, "Background", "0 % = clear, 100 % = solid black", "%", 0, 100, 10, prefs.hwOpacity) {
@@ -63,7 +64,7 @@ class HwMonitorPanel(activity: Activity) : Panel(activity) {
             }
 
             // Label on its own line: all nine swatches did not fit beside it.
-            addView(text("Bar colour", 18f).apply { setPadding(0, dp(6), 0, 0) })
+            addView(text("Bar Colour", 18f).apply { setPadding(0, dp(6), 0, 0) })
             addView(LinearLayout(activity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -83,15 +84,15 @@ class HwMonitorPanel(activity: Activity) : Panel(activity) {
             markSwatches()
 
             addView(Button(activity).apply {
-                text = "Add widget to home screen"
+                text = "Add Widget to Home Screen"
                 isAllCaps = false
                 textSize = 18f
                 setOnClickListener { addWidget() }
             }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(12) })
 
-            addView(text("On top of other apps", 18f, bold = true).apply { setPadding(0, dp(24), 0, dp(4)) })
+            addView(text("On Top of Other Apps", 18f, bold = true).apply { setPadding(0, dp(24), 0, dp(4)) })
             overlaySwitch = Switch(activity).apply {
-                text = "Show over every app"
+                text = "Show Over Every App"
                 textSize = 18f
                 setTextColor(activity.getColor(R.color.text))
                 isChecked = prefs.overlayOn
@@ -100,6 +101,17 @@ class HwMonitorPanel(activity: Activity) : Panel(activity) {
             }
             addView(overlaySwitch)
             addView(text("To move it, long-press the box and drag it.", 14f, dim = true))
+
+            addView(text("Status Bar", 18f, bold = true).apply { setPadding(0, dp(24), 0, dp(4)) })
+            addView(Switch(activity).apply {
+                text = "Fan Icon in Status Bar"
+                textSize = 18f
+                setTextColor(activity.getColor(R.color.text))
+                isChecked = prefs.fanIconOn
+                setPadding(0, dp(6), 0, dp(6))
+                setOnCheckedChangeListener { _, on -> prefs.fanIconOn = on; FanIcon.refresh(activity) }
+            })
+            addView(text("Shows a fan symbol at the top of the screen while the fan runs.", 14f, dim = true))
 
             message = text("", 16f).apply { setPadding(0, dp(12), 0, 0) }
             addView(message)
