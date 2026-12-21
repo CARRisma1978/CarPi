@@ -6,6 +6,7 @@ import android.content.Intent
 import android.util.Log
 import io.github.carrisma1978.carpi.display.Backlight
 import io.github.carrisma1978.carpi.display.Dimmer
+import io.github.carrisma1978.carpi.startup.BootApps
 import io.github.carrisma1978.carpi.startup.StartupSound
 import kotlin.concurrent.thread
 
@@ -21,6 +22,12 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
         CarPiService.start(ctx)
         StartupSound.onBoot(ctx)
+        // Start-up apps: copy when each app started, before Android's in-memory event log
+        // is overwritten (CarPiService keeps the process alive for this wait).
+        thread(isDaemon = true, name = "boot-starts") {
+            Thread.sleep(120_000)
+            try { BootApps.recordStarts(ctx) } catch (e: Exception) { Log.w(TAG, "start times: ${e.message}") }
+        }
         val prefs = Prefs(ctx)
         val target = Dimmer.target(prefs)
         val pending = goAsync()

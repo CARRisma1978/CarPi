@@ -11,4 +11,6 @@
     <color name="text_dim">#9E9E9E</color>
     <color name="ok">#66BB6A</color>
     <color name="bad">#EF5350</color>
+    <!-- Warning lines (Start-up apps) -->
+    <color name="warn">#FFB300</color>
 </resources>

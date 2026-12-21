@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
 import io.github.carrisma1978.carpi.power.CarConf
+import io.github.carrisma1978.carpi.startup.BootApps
 
 /**
  * Export / Import settings, as in CarPi Radio: a plain text file, one setting per line,
@@ -23,6 +24,11 @@ object SettingsFile {
         append("version=1\n")
         val conf = CarConf.load()
         if (conf.exists) for ((k, v) in conf.values.toSortedMap()) append("conf.$k=$v\n")
+        // Start-up apps: the boot receivers CarPi switched off (root). "boot.apps=1" marks
+        // that the list is in the file, even when it is empty.
+        append("# Start-up apps switched off (needs root): boot.off=package/receiver\n")
+        append("boot.apps=1\n")
+        for (s in BootApps.readRecord().sorted()) append("boot.off=$s\n")
         for ((k, v) in Prefs(ctx).all().toSortedMap()) {
             when (v) {
                 is Int -> append("i.$k=$v\n")
@@ -68,6 +74,8 @@ object SettingsFile {
         var n = 0
         val ed = Prefs(ctx).edit()
         val conf = mutableMapOf<String, Int>()
+        var bootApps = false
+        val bootOff = mutableSetOf<String>()
         for (raw in text.lines()) {
             val line = raw.trim()
             if (line.isEmpty() || line.startsWith("#")) continue
@@ -81,6 +89,10 @@ object SettingsFile {
             try {
                 when (type) {
                     "conf" -> value.trim().toIntOrNull()?.let { conf[key] = it }
+                    "boot" -> when (key) {
+                        "apps" -> bootApps = true
+                        "off" -> value.trim().takeIf { '/' in it }?.let { bootOff += it }
+                    }
                     "i" -> { ed.putInt(key, value.trim().toInt()); n++ }
                     "l" -> { ed.putLong(key, value.trim().toLong()); n++ }
                     "f" -> { ed.putFloat(key, value.trim().toFloat()); n++ }
@@ -101,6 +113,8 @@ object SettingsFile {
             confError = CarConf.save(merged)
             if (confError == null) n += conf.size
         }
+        // Only when the file has the list (older files leave Start-up apps as they are).
+        if (bootApps) n += BootApps.applyImported(ctx, bootOff)
         return Result(n, confError)
     }
 

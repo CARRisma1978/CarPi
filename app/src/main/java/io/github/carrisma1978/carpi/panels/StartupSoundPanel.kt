@@ -14,6 +14,7 @@ import android.widget.Switch
 import android.widget.TextView
 import io.github.carrisma1978.carpi.Prefs
 import io.github.carrisma1978.carpi.R
+import io.github.carrisma1978.carpi.startup.BootApps
 import io.github.carrisma1978.carpi.startup.BootAnimView
 import io.github.carrisma1978.carpi.startup.BootAnimation
 import io.github.carrisma1978.carpi.startup.StartupSound
@@ -21,6 +22,7 @@ import kotlin.concurrent.thread
 
 /**
  * Boot: the boot animation (LineageOS's own, built-in ones or a file, via a Magisk module),
+ * then Start-up apps (which apps' boot receivers may run, see [BootApps]),
  * then the start-up sound: on/off, the sound (notification sounds or a file), its volume,
  * wait after the amp.
  */
@@ -36,6 +38,10 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
     private var previewFile: java.io.File? = null
     /** A new file being previewed: kept as "your file" only when it is used. */
     private var pendingName: String? = null
+    private lateinit var appsText: TextView
+    private lateinit var timesText: TextView
+    private var apps: List<BootApps.App> = emptyList()
+    private var starts: BootApps.Starts? = null
 
     override fun createView(): View = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
@@ -65,6 +71,18 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         }
         addView(useRow)
         loadAnimation()
+
+        // ----- Start-up apps -----
+        addView(text("Start-up apps", 20f, bold = true).apply { setPadding(0, dp(28), 0, 0) })
+        appsText = text("…", 16f)
+        addView(appsText)
+        timesText = text("", 14f, dim = true).apply { visibility = View.GONE }
+        addView(timesText)
+        addView(button("Choose apps…") { chooseApps() },
+            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(8) })
+        addView(text("Changes take effect at the next start-up. Apps still work normally when you open them.",
+            14f, dim = true))
+        loadApps()
 
         // ----- Start-up sound -----
         addView(text("Start-up sound", 20f, bold = true).apply { setPadding(0, dp(28), 0, 0) })
@@ -226,6 +244,136 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
             val err = BootAnimation.playOnScreen(f)
             if (err != null) activity.runOnUiThread { toast("Could not play it: $err") }
         }
+    }
+
+    // ----- start-up apps -----
+
+    /** Reads the apps with boot receivers and the last start-up's times (root). */
+    private fun loadApps() = thread(isDaemon = true) {
+        // No times saved for this start-up yet (e.g. just installed): try the log now.
+        if (BootApps.startsAreOld(activity)) try { BootApps.recordStarts(activity) } catch (_: Exception) {}
+        val list = try { BootApps.list(activity) } catch (e: Exception) { emptyList() }
+        val s = BootApps.starts(activity)
+        activity.runOnUiThread { apps = list; starts = s; showAppsSummary() }
+    }
+
+    private fun showAppsSummary() {
+        val on = apps.count { !it.system && it.on }
+        val blocked = apps.count { !it.on }
+        appsText.text = "$on apps start at boot · $blocked blocked by you"
+        val s = starts
+        if (s == null) timesText.visibility = View.GONE
+        else {
+            timesText.text = "Last start-up: home screen at ${s.homeAt.toInt()} s · " +
+                "${s.firstMinute} apps started in the minute after it"
+            timesText.visibility = View.VISIBLE
+        }
+    }
+
+    private fun startedText(pkg: String): String? {
+        val t = starts?.after?.get(pkg) ?: return null
+        return if (t < 0) "started before the home screen" else "started ${t.toInt()} s after the home screen"
+    }
+
+    /** The tick list, in a pop-up. Ticked = may start at boot. */
+    private fun chooseApps() {
+        if (apps.isEmpty()) { toast("Still reading the apps…"); loadApps(); return }
+        var showSystem = false
+        var byTime = false
+        val rows = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        val sortName = text("name", 15f)
+        val sortTime = text("start time", 15f)
+        fun fill() {
+            sortName.setTextColor(activity.getColor(if (byTime) R.color.text_dim else R.color.menu_selected))
+            sortTime.setTextColor(activity.getColor(if (byTime) R.color.menu_selected else R.color.text_dim))
+            rows.removeAllViews()
+            var shown = apps.filter { showSystem || !it.system }
+            if (byTime) shown = shown.sortedWith(compareBy({ starts?.after?.get(it.pkg) ?: Double.MAX_VALUE }, { it.label.lowercase() }))
+            for (a in shown) rows.addView(appRow(a))
+        }
+        val top = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(20), dp(4), dp(20), dp(4))
+            addView(Switch(activity).apply {
+                text = "Show system apps"
+                textSize = 15f
+                setTextColor(activity.getColor(R.color.text))
+                setOnCheckedChangeListener { _, on -> showSystem = on; fill() }
+            }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            addView(text("Sort: ", 15f, dim = true))
+            addView(sortName.apply { setPadding(dp(6), dp(8), dp(6), dp(8)); setOnClickListener { byTime = false; fill() } })
+            addView(text("·", 15f, dim = true))
+            addView(sortTime.apply { setPadding(dp(6), dp(8), dp(6), dp(8)); setOnClickListener { byTime = true; fill() } })
+        }
+        val body = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(top)
+            addView(android.widget.ScrollView(activity).apply {
+                addView(rows.apply { setPadding(dp(20), 0, dp(20), 0) })
+            }, LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        }
+        fill()
+        AlertDialog.Builder(activity)
+            .setTitle("Start-up apps")
+            .setView(body)
+            .setPositiveButton("Close", null)
+            .setOnDismissListener { showAppsSummary() }
+            .show()
+            .window?.setLayout((activity.resources.displayMetrics.widthPixels * 0.7).toInt(),
+                (activity.resources.displayMetrics.heightPixels * 0.92).toInt())
+    }
+
+    /** Icon, name, package (+ start time), warning lines, tick box. */
+    private fun appRow(a: BootApps.App): View = LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, dp(8), 0, dp(8))
+        addView(android.widget.ImageView(activity).apply { setImageDrawable(a.icon) },
+            LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(14) })
+        addView(LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text(a.label, 17f))
+            addView(text(listOfNotNull(a.pkg, startedText(a.pkg)).joinToString(" · "), 13f, dim = true))
+            if (a.locked) addView(text("Required: CarPi's own start-up", 13f, dim = true))
+            else {
+                a.warning?.let { addView(text(it, 13f).apply { setTextColor(activity.getColor(R.color.warn)) }) }
+                if (a.also.isNotEmpty()) addView(text("This also handles ${a.also.joinToString(", ")}: that will stop too",
+                    13f).apply { setTextColor(activity.getColor(R.color.warn)) })
+                if (a.hasWidget) addView(text("Has a widget on the home screen: it still starts for that",
+                    13f).apply { setTextColor(activity.getColor(R.color.warn)) })
+            }
+        }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        addView(android.widget.CheckBox(activity).apply {
+            isChecked = a.on || a.locked
+            isEnabled = !a.locked
+            if (a.locked) alpha = 0.5f
+            var quiet = false
+            setOnCheckedChangeListener { box, on ->
+                if (quiet) return@setOnCheckedChangeListener
+                fun revert() { quiet = true; box.isChecked = !on; quiet = false }
+                fun apply() = thread(isDaemon = true) {
+                    val err = BootApps.setOn(activity, a, on)
+                    activity.runOnUiThread {
+                        quiet = true; box.isChecked = a.on; quiet = false
+                        toast(err?.let { "${a.label}: $it" }
+                            ?: if (a.on) "${a.label} will start at the next start-up"
+                               else "${a.label} won't start at the next start-up")
+                        showAppsSummary()
+                    }
+                }
+                if (!on && a.warning != null) {
+                    AlertDialog.Builder(activity)
+                        .setTitle("Stop ${a.label} starting at boot?")
+                        .setMessage(a.warning + if (a.also.isNotEmpty())
+                            "\n\nThis also handles ${a.also.joinToString(", ")}: that will stop too." else "")
+                        .setPositiveButton("Stop it") { _, _ -> apply() }
+                        .setNegativeButton("Cancel") { _, _ -> revert() }
+                        .setOnCancelListener { revert() }
+                        .show()
+                } else apply()
+            }
+        })
     }
 
     // ----- start-up sound -----
