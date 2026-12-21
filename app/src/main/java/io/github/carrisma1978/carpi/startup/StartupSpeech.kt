@@ -28,26 +28,6 @@ object StartupSpeech {
     private var tts: TextToSpeech? = null
     @Volatile private var ready = false
 
-    /** Starts Speech Services early at boot (it takes ~15 s) and loads the voice, so the message needn't wait. */
-    fun warmUp(ctx: Context, voiceName: String): Boolean {
-        val t = engine(ctx, 45_000) ?: return false
-        // The first message after boot also waits while the voice loads (~14 s seen):
-        // make a short practice one into a file (not played) so the voice is loaded.
-        useVoice(t, voiceName)
-        val done = CountDownLatch(1)
-        t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(id: String?) {}
-            override fun onDone(id: String?) { done.countDown() }
-            @Deprecated("Deprecated in Java")
-            override fun onError(id: String?) { done.countDown() }
-        })
-        val f = java.io.File(ctx.cacheDir, "speech_warmup.wav")
-        if (t.synthesizeToFile("Systems online", Bundle(), f, "carpi_warmup") == TextToSpeech.SUCCESS)
-            done.await(40, TimeUnit.SECONDS)
-        f.delete()
-        return true
-    }
-
     private fun useVoice(t: TextToSpeech, voiceName: String) {
         if (voiceName.isNotEmpty()) {
             t.voices?.firstOrNull { it.name == voiceName }?.let { t.voice = it }

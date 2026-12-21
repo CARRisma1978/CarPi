@@ -150,12 +150,13 @@ object StartupSound {
             else -> return
         }.filter { it != "sound" || prefs.startupUri.isNotEmpty() }
         if (order.isEmpty()) return
-        // The message is normally a recorded file (no wait). If not recorded yet (e.g. after an
-        // import), it is spoken live: Speech Services takes ~30 s to start and load a voice at
-        // boot, so start it now, during the amp wait.
-        val recorded = StartupSpeech.recorded(ctx, prefs.startupMessage, prefs.startupVoice)
-        val warm = if ("message" in order && !recorded) thread(name = "CarPiSpeechWarm") {
-            Log.i(TAG, "speech engine " + if (StartupSpeech.warmUp(ctx, prefs.startupVoice)) "ready" else "not ready")
+        // The message is played from its recording (made when it was last changed). If it isn't
+        // recorded yet (e.g. after an import), record it now, during the amp wait: Speech Services
+        // takes ~30 s to start and load a voice at boot.
+        var recordError: String? = null
+        val recording = if ("message" in order &&
+            !StartupSpeech.recorded(ctx, prefs.startupMessage, prefs.startupVoice)) thread(name = "CarPiSpeechRecord") {
+            recordError = StartupSpeech.record(ctx, prefs.startupMessage, prefs.startupVoice)
         } else null
         thread(name = "CarPiStartup") {
             val start = SystemClock.elapsedRealtime()
@@ -170,11 +171,11 @@ object StartupSound {
             lastPlayed = java.text.SimpleDateFormat("d MMM HH:mm:ss", java.util.Locale.UK).format(java.util.Date()) +
                 if (ampOn) " (amp was on)" else " (amp not on)"
             lastResult = ""
-            // Speaking live: both play only once the speech engine is ready, so they follow closely.
-            if (warm != null) {
-                warm.join(90_000)
+            // Recording now: both play once it is done, so they follow each other closely.
+            if (recording != null) {
+                recording.join(90_000)
                 reporting = true
-                result("speech ready ${(SystemClock.elapsedRealtime() - start) / 1000} s after CarPi started")
+                result("message recorded ${(SystemClock.elapsedRealtime() - start) / 1000} s after CarPi started")
                 reporting = false
             }
             for (item in order) {
@@ -191,20 +192,13 @@ object StartupSound {
                     val clockOk = StartupSpeech.clockSet(ctx)
                     val hour = if (prefs.startupGreeting && clockOk)
                         java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) else null
-                    val file = if (recorded) StartupSpeech.recordedFile(ctx, hour) else null
+                    val file = StartupSpeech.recordedFile(ctx, hour)
+                        ?.takeIf { StartupSpeech.recorded(ctx, prefs.startupMessage, prefs.startupVoice) }
                     val note = if (prefs.startupGreeting && !clockOk) " (greeting left out: clock not set yet)" else ""
-                    if (file != null) {
-                        reporting = true; result("message from its recording$note"); reporting = false
-                        playAtBootAndWait(ctx, android.net.Uri.fromFile(file).toString(), prefs.startupVolume)
-                    } else {
-                        val text = StartupSpeech.text(ctx, prefs.startupMessage, prefs.startupGreeting)
-                        val err = StartupSpeech.speak(ctx, text, prefs.startupVoice, prefs.startupVolume)
-                        reporting = true
-                        result(err?.let { "message: $it" } ?: "message spoken live$note")
-                        reporting = false
-                        // Record it now, so the next start-up has no wait.
-                        StartupSpeech.record(ctx, prefs.startupMessage, prefs.startupVoice)
-                    }
+                    reporting = true
+                    result(if (file != null) "message$note" else "message: ${recordError ?: "no recording"}")
+                    reporting = false
+                    if (file != null) playAtBootAndWait(ctx, android.net.Uri.fromFile(file).toString(), prefs.startupVolume)
                 }
             }
         }

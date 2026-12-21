@@ -74,9 +74,6 @@ class Prefs(context: Context) {
         set(value) = sp.edit().putInt("hw_bar_color", value).apply()
 
     // Start-up sound
-    var startupOn: Boolean
-        get() = sp.getBoolean("startup_on", false)
-        set(value) = sp.edit().putBoolean("startup_on", value).apply()
     /** content:// URI of the chosen sound; "" = none chosen yet. */
     var startupUri: String
         get() = sp.getString("startup_uri", "") ?: ""
@@ -97,8 +94,8 @@ class Prefs(context: Context) {
      * Before the spoken message existed there was only the on/off switch (startup_on).
      */
     var startupMode: String
-        get() = sp.getString("startup_mode", null) ?: if (startupOn) "sound" else "off"
-        set(value) = sp.edit().putString("startup_mode", value).putBoolean("startup_on", value != "off").apply()
+        get() = sp.getString("startup_mode", null) ?: if (sp.getBoolean("startup_on", false)) "sound" else "off"
+        set(value) = sp.edit().putString("startup_mode", value).remove("startup_on").apply()
     /** The words spoken at start-up. */
     var startupMessage: String
         get() = sp.getString("startup_message", "Systems online. Welcome Adam") ?: ""
