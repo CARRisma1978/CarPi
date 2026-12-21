@@ -118,7 +118,7 @@ object StartupSpeech {
      * Speaks [text] with [voiceName] at [volume] % and waits until it has finished.
      * Returns null when spoken, or what went wrong. Call off the main thread.
      */
-    fun speak(ctx: Context, text: String, voiceName: String, volume: Int): String? {
+    fun speak(ctx: Context, text: String, voiceName: String, volume: Int): String? = synchronized(lock) {
         if (text.isBlank()) return "no message"
         val t = engine(ctx, 30_000) ?: return "speech engine not ready"
         val am = ctx.getSystemService(AudioManager::class.java)
@@ -153,7 +153,65 @@ object StartupSpeech {
             am.abandonAudioFocusRequest(focus)
         }
         Log.i(TAG, error ?: "spoke: $text")
-        return error
+        error
+    }
+
+    // ----- recorded message -----
+    // At boot Speech Services takes ~30 s to start and load a voice, which held up the
+    // start-up sound. So the message is recorded to files whenever it changes (plain, and with
+    // each greeting), and at boot the right file is simply played, like the sound.
+
+    private val GREETINGS = listOf("morning", "afternoon", "evening")
+    private val lock = Any()
+
+    private fun dir(ctx: Context) = java.io.File(ctx.filesDir, "speech")
+    private fun stamp(message: String, voice: String) = "$voice\n${message.trim()}"
+
+    /** True if the recorded files match [message] and [voice]. */
+    fun recorded(ctx: Context, message: String, voice: String): Boolean = try {
+        java.io.File(dir(ctx), "stamp.txt").readText() == stamp(message, voice)
+    } catch (_: Exception) { false }
+
+    /** The recorded file to play: with the greeting for [hour], or plain (hour = null). */
+    fun recordedFile(ctx: Context, hour: Int?): java.io.File? {
+        val name = if (hour == null) "plain" else greeting(hour).substringAfter("Good ")
+        return java.io.File(dir(ctx), "$name.wav").takeIf { it.length() > 0 }
+    }
+
+    /**
+     * Records [message] in [voice] (plain and with each greeting), unless already done.
+     * Returns null when recorded, or what went wrong. Call off the main thread.
+     */
+    fun record(ctx: Context, message: String, voice: String): String? = synchronized(lock) {
+        if (recorded(ctx, message, voice)) return null
+        val t = engine(ctx, 45_000) ?: return "speech engine not ready"
+        useVoice(t, voice)
+        val d = dir(ctx).apply { mkdirs() }
+        java.io.File(d, "stamp.txt").delete()
+        d.listFiles()?.forEach { it.delete() }
+        val msg = message.trim()
+        val texts = mutableMapOf<String, String>()
+        if (msg.isNotEmpty()) texts["plain"] = msg
+        for (g in GREETINGS) texts[g] = listOfNotNull("Good $g", msg.ifEmpty { null }).joinToString(". ")
+        for ((name, text) in texts) {
+            val done = CountDownLatch(1)
+            var ok = true
+            t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(id: String?) {}
+                override fun onDone(id: String?) { done.countDown() }
+                @Deprecated("Deprecated in Java")
+                override fun onError(id: String?) { ok = false; done.countDown() }
+            })
+            val tmp = java.io.File(d, "$name.tmp")
+            if (t.synthesizeToFile(text, Bundle(), tmp, "carpi_rec_$name") != TextToSpeech.SUCCESS ||
+                !done.await(60, TimeUnit.SECONDS) || !ok || tmp.length() == 0L) {
+                tmp.delete(); return "could not record \"$text\""
+            }
+            tmp.renameTo(java.io.File(d, "$name.wav"))
+        }
+        java.io.File(d, "stamp.txt").writeText(stamp(message, voice))
+        Log.i(TAG, "recorded the message (${texts.size} files)")
+        null
     }
 
     /** Stops a message being spoken (leaving the page). */

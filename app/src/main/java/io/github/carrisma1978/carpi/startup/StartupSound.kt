@@ -129,11 +129,11 @@ object StartupSound {
         focus = null
     }
 
-    /** Plays the start-up sound and waits until it has finished (up to 2 minutes). */
-    private fun playAtBootAndWait(ctx: Context, prefs: Prefs) {
+    /** Plays [uri] at start-up and waits until it has finished (up to 2 minutes). */
+    private fun playAtBootAndWait(ctx: Context, uri: String, volume: Int) {
         val latch = java.util.concurrent.CountDownLatch(1)
         bootDone = latch
-        play(ctx, prefs.startupUri, prefs.startupVolume, atBoot = true)
+        play(ctx, uri, volume, atBoot = true)
         latch.await(120, java.util.concurrent.TimeUnit.SECONDS)
         bootDone = null
     }
@@ -150,8 +150,11 @@ object StartupSound {
             else -> return
         }.filter { it != "sound" || prefs.startupUri.isNotEmpty() }
         if (order.isEmpty()) return
-        // Speech Services takes ~15 s to start at boot: start it now, during the amp wait.
-        val warm = if ("message" in order) thread(name = "CarPiSpeechWarm") {
+        // The message is normally a recorded file (no wait). If not recorded yet (e.g. after an
+        // import), it is spoken live: Speech Services takes ~30 s to start and load a voice at
+        // boot, so start it now, during the amp wait.
+        val recorded = StartupSpeech.recorded(ctx, prefs.startupMessage, prefs.startupVoice)
+        val warm = if ("message" in order && !recorded) thread(name = "CarPiSpeechWarm") {
             Log.i(TAG, "speech engine " + if (StartupSpeech.warmUp(ctx, prefs.startupVoice)) "ready" else "not ready")
         } else null
         thread(name = "CarPiStartup") {
@@ -167,7 +170,7 @@ object StartupSound {
             lastPlayed = java.text.SimpleDateFormat("d MMM HH:mm:ss", java.util.Locale.UK).format(java.util.Date()) +
                 if (ampOn) " (amp was on)" else " (amp not on)"
             lastResult = ""
-            // Both play only once the speech engine is ready, so they follow each other closely.
+            // Speaking live: both play only once the speech engine is ready, so they follow closely.
             if (warm != null) {
                 warm.join(90_000)
                 reporting = true
@@ -177,26 +180,36 @@ object StartupSound {
             for (item in order) {
                 if (item == "sound") {
                     Log.i(TAG, "playing ${prefs.startupName}")
-                    playAtBootAndWait(ctx, prefs)
+                    playAtBootAndWait(ctx, prefs.startupUri, prefs.startupVolume)
                 } else {
                     // The greeting needs the right time: the RTC has no battery, so wait a little
-                    // for network time; if it doesn't come, the greeting is left out.
+                    // for network time (counted from CarPi's start); if it doesn't come, it is left out.
                     if (prefs.startupGreeting) {
-                        val until = SystemClock.elapsedRealtime() + CLOCK_WAIT_MS
-                        while (!StartupSpeech.clockSet(ctx) && SystemClock.elapsedRealtime() < until) Thread.sleep(1000)
+                        while (!StartupSpeech.clockSet(ctx) && SystemClock.elapsedRealtime() - start < CLOCK_WAIT_MS)
+                            Thread.sleep(500)
                     }
                     val clockOk = StartupSpeech.clockSet(ctx)
-                    val text = StartupSpeech.text(ctx, prefs.startupMessage, prefs.startupGreeting)
-                    val err = StartupSpeech.speak(ctx, text, prefs.startupVoice, prefs.startupVolume)
-                    reporting = true
-                    result(err?.let { "message: $it" } ?: ("message spoken" +
-                        if (prefs.startupGreeting && !clockOk) " (greeting left out: clock not set yet)" else ""))
-                    reporting = false
+                    val hour = if (prefs.startupGreeting && clockOk)
+                        java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) else null
+                    val file = if (recorded) StartupSpeech.recordedFile(ctx, hour) else null
+                    val note = if (prefs.startupGreeting && !clockOk) " (greeting left out: clock not set yet)" else ""
+                    if (file != null) {
+                        reporting = true; result("message from its recording$note"); reporting = false
+                        playAtBootAndWait(ctx, android.net.Uri.fromFile(file).toString(), prefs.startupVolume)
+                    } else {
+                        val text = StartupSpeech.text(ctx, prefs.startupMessage, prefs.startupGreeting)
+                        val err = StartupSpeech.speak(ctx, text, prefs.startupVoice, prefs.startupVolume)
+                        reporting = true
+                        result(err?.let { "message: $it" } ?: "message spoken live$note")
+                        reporting = false
+                        // Record it now, so the next start-up has no wait.
+                        StartupSpeech.record(ctx, prefs.startupMessage, prefs.startupVoice)
+                    }
                 }
             }
         }
     }
 
-    /** Longest extra wait for network time before the greeting is left out. */
-    private const val CLOCK_WAIT_MS = 20_000L
+    /** Longest wait (from CarPi's start) for network time before the greeting is left out. */
+    private const val CLOCK_WAIT_MS = 25_000L
 }

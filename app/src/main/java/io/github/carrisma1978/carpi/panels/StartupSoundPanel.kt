@@ -86,6 +86,7 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         addView(text("Changes take effect at the next start-up. Apps still work normally when you open them.",
             14f, dim = true))
         loadApps()
+        recordSoon(0)   // e.g. after an import: the recording may not match the message
 
         // ----- Start-up sound and message -----
         addView(text("Start-up Sound and Message", 20f, bold = true).apply { setPadding(0, dp(28), 0, 0) })
@@ -120,7 +121,7 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
             addTextChangedListener(object : android.text.TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(s: android.text.Editable?) { prefs.startupMessage = s?.toString() ?: "" }
+                override fun afterTextChanged(s: android.text.Editable?) { prefs.startupMessage = s?.toString() ?: ""; recordSoon() }
             })
         }, LinearLayout.LayoutParams(dp(520), WRAP_CONTENT))
         addView(Switch(activity).apply {
@@ -158,7 +159,7 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         }
     }
 
-    override fun onHidden() { StartupSound.stop(activity); StartupSpeech.stop(); animPreview.stop() }
+    override fun onHidden() { StartupSound.stop(activity); StartupSpeech.stop(); animPreview.stop(); recordSoon(0) }
 
     // ----- boot animation -----
 
@@ -455,7 +456,7 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
                     }
                     .setPositiveButton("OK") { _, _ ->
                         StartupSpeech.stop()
-                        if (picked >= 0) { prefs.startupVoice = all[picked].name; showVoice() }
+                        if (picked >= 0) { prefs.startupVoice = all[picked].name; showVoice(); recordSoon(0) }
                     }
                     .setNegativeButton("Cancel") { _, _ -> StartupSpeech.stop() }
                     .setOnCancelListener { StartupSpeech.stop() }
@@ -465,6 +466,25 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
     }
 
     private fun sayIt() = say(prefs.startupVoice)
+
+    private val recorder = android.os.Handler(android.os.Looper.getMainLooper())
+    private val recordNow = Runnable {
+        val message = prefs.startupMessage
+        val voice = prefs.startupVoice
+        thread(isDaemon = true) {
+            val err = StartupSpeech.record(activity, message, voice)
+            if (err != null) activity.runOnUiThread { toast("Could not record the message: $err") }
+        }
+    }
+
+    /**
+     * Records the message to files (played at start-up, so there's no wait for Speech Services),
+     * [delayMs] after the last change.
+     */
+    private fun recordSoon(delayMs: Long = 2_000) {
+        recorder.removeCallbacks(recordNow)
+        recorder.postDelayed(recordNow, delayMs)
+    }
 
     /** Says the message (with the greeting, if on) in [voice], as at start-up. */
     private fun say(voice: String) = thread(isDaemon = true) {
