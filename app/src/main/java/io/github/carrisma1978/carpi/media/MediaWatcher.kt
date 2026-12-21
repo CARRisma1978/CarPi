@@ -31,6 +31,10 @@ data class Track(val pkg: String, val title: String, val artist: String, val alb
  */
 object MediaWatcher {
     private const val TAG = "CarPiMedia"
+
+    /** Players left out entirely: no popup, no "Now playing", not in the panel's player list. */
+    val IGNORED = setOf("io.github.carrisma1978.carpiradio")
+
     private val main = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor()
     private var app: Context? = null
@@ -90,6 +94,9 @@ object MediaWatcher {
     private fun onTrack(c: MediaController, md: MediaMetadata?, announce: Boolean) {
         val ctx = app ?: return
         md ?: return
+        // CarPi Radio shows its own station and programme info: no popup and no "Now playing"
+        // for it (user request).
+        if (c.packageName in IGNORED) return
         val title = md.getString(MediaMetadata.METADATA_KEY_TITLE) ?: md.description.title?.toString() ?: return
         val artist = md.getString(MediaMetadata.METADATA_KEY_ARTIST)
             ?: md.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: md.description.subtitle?.toString() ?: ""

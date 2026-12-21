@@ -174,6 +174,7 @@ class MediaPlayerPanel(activity: Activity) : Panel(activity) {
             .map { it.serviceInfo.packageName }
         return (browsers + prefs.seenPlayers)
             .filter { it != activity.packageName }
+            .filter { it !in io.github.carrisma1978.carpi.media.MediaWatcher.IGNORED }
             .filter { installed(it) }
             .distinct()
             .sortedBy { label(it).lowercase() }
