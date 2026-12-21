@@ -465,7 +465,29 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         }
     }
 
-    private fun sayIt() = say(prefs.startupVoice)
+    /**
+     * Plays the recording (exactly what start-up plays, and instant); if it isn't recorded yet,
+     * records it first. Live speech hung for 60 s on the first try after a start-up.
+     */
+    private fun sayIt() {
+        val message = prefs.startupMessage
+        val voice = prefs.startupVoice
+        val ready = StartupSpeech.recorded(activity, message, voice)
+        if (!ready) toast("Recording the message…")
+        thread(isDaemon = true) {
+            val err = if (ready) null else StartupSpeech.record(activity, message, voice)
+            val hour = if (prefs.startupGreeting && StartupSpeech.clockSet(activity))
+                java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) else null
+            val f = StartupSpeech.recordedFile(activity, hour)
+            activity.runOnUiThread {
+                when {
+                    err != null -> toast("Could not record the message: $err")
+                    f == null -> toast("No message to say")
+                    else -> StartupSound.play(activity, android.net.Uri.fromFile(f).toString(), prefs.startupVolume)
+                }
+            }
+        }
+    }
 
     private val recorder = android.os.Handler(android.os.Looper.getMainLooper())
     private val recordNow = Runnable {
