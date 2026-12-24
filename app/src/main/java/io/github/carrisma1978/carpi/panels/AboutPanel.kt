@@ -51,7 +51,7 @@ class AboutPanel(activity: Activity) : Panel(activity) {
         body("Raspberry Pi 4 running LineageOS 24 (Android 17), 1024 × 600 touch screen\n" +
             "CarPiHAT V1.1: ignition, headlights, amp remote and fan\n" +
             "Waveshare 7HP-CAPQLED screen (USB backlight)\n" +
-            "SparkFun Pro Micro RP2040 for the steering-wheel buttons\n" +
+            "Raspberry Pi Pico for the steering-wheel buttons\n" +
             "Hands-free calls with CarPi Link or Adam's Pixel 9 Pro App on the phone")
 
         head("This Device")

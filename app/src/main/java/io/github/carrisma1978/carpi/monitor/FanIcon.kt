@@ -13,7 +13,6 @@ import io.github.carrisma1978.carpi.Prefs
 import io.github.carrisma1978.carpi.R
 import io.github.carrisma1978.carpi.Root
 import io.github.carrisma1978.carpi.power.CarConf
-import java.io.File
 
 /**
  * A fan symbol in the status bar while the fan (OUT1) runs: a silent notification, posted
@@ -65,17 +64,16 @@ object FanIcon {
         handler?.post { check(ctx) }
     }
 
-    private fun read(path: String): String =
-        runCatching { File(path).readText() }.getOrNull() ?: Root.run("cat $path").out
+    private fun fanRuns() = Root.run("cat ${CarConf.FAN_GPIO}").out.trim() == "1"   // Android only lets root read it
 
     private fun check(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        val on = Prefs(ctx).fanIconOn && read(CarConf.FAN_GPIO).trim() == "1"
+        val on = Prefs(ctx).fanIconOn && fanRuns()
         if (!on) {
             if (showing) { nm.cancel(ID); showing = false }
             return
         }
-        val temp = read(CarConf.TEMP_FILE).trim().toIntOrNull()?.div(1000)
+        val temp = HotWarning.readTemp()
         val open = PendingIntent.getActivity(ctx, 1, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_fan)

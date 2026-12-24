@@ -19,13 +19,15 @@ import io.github.carrisma1978.carpi.media.MediaListener
 import io.github.carrisma1978.carpi.media.MediaWatcher
 import io.github.carrisma1978.carpi.media.Track
 import io.github.carrisma1978.carpi.media.TrackPopup
+import io.github.carrisma1978.carpi.media.VolumeWidget
 
-/** Media player: track popup on/off, which player, position, time on screen, art, test. */
+/** Media player: track popup on/off, which player, position, time on screen, art, test; and the volume widget's look. */
 class MediaPlayerPanel(activity: Activity) : Panel(activity) {
     private val prefs = Prefs(activity)
     private lateinit var nowText: TextView
     private lateinit var accessText: TextView
     private lateinit var accessButton: Button
+    private lateinit var volPreview: View
 
     private val onTrack: (Track?) -> Unit = { t ->
         nowText.text = if (t == null) "Nothing playing yet."
@@ -35,7 +37,20 @@ class MediaPlayerPanel(activity: Activity) : Panel(activity) {
     override fun createView(): View = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
 
-        addView(text("Now Playing", 18f, bold = true))
+        // Volume widget
+        addView(text("Volume Widget", 18f, bold = true))
+        addView(text("To add it, long-press the home screen → Widgets → CarPi. There are six layouts; " +
+            "these settings apply to all of them.",
+            14f, dim = true))
+        volPreview = VolumeWidget.views(activity).apply(activity, this)
+        addView(volPreview, LinearLayout.LayoutParams(dp(400), dp(130)).apply { topMargin = dp(8); bottomMargin = dp(8) })
+        stepRow(this, "Background", "0 % = clear, 100 % = solid black", "%", 0, 100, 10, prefs.volOpacity) {
+            prefs.volOpacity = it; VolumeWidget.update(activity)
+        }
+        colourRow(this, { prefs.volBarColor }) { prefs.volBarColor = it; VolumeWidget.update(activity) }
+
+        // Now playing
+        addView(text("Now Playing", 18f, bold = true).apply { setPadding(0, dp(24), 0, 0) })
         nowText = text("Nothing playing yet.", 16f, dim = true).apply { setPadding(0, dp(2), 0, dp(8)) }
         addView(nowText)
 
@@ -207,7 +222,12 @@ class MediaPlayerPanel(activity: Activity) : Panel(activity) {
     override fun onShown() {
         showAccess()
         MediaWatcher.addListener(onTrack)
+        VolumeWidget.onChange = { VolumeWidget.views(activity).reapply(activity, volPreview) }
+        VolumeWidget.update(activity)
     }
 
-    override fun onHidden() = MediaWatcher.removeListener(onTrack)
+    override fun onHidden() {
+        MediaWatcher.removeListener(onTrack)
+        VolumeWidget.onChange = null
+    }
 }

@@ -13,7 +13,6 @@ import io.github.carrisma1978.carpi.MainActivity
 import io.github.carrisma1978.carpi.R
 import io.github.carrisma1978.carpi.Root
 import io.github.carrisma1978.carpi.power.CarConf
-import java.io.File
 
 /**
  * Warns when the CPU gets critically hot (the Pi 4 starts slowing itself down at 80 °C),
@@ -52,11 +51,8 @@ object HotWarning {
         thread?.quitSafely(); thread = null; handler = null
     }
 
-    private fun readTemp(): Int? {
-        val raw = runCatching { File(CarConf.TEMP_FILE).readText() }.getOrNull()
-            ?: Root.run("cat ${CarConf.TEMP_FILE}").out
-        return raw.trim().toIntOrNull()?.div(1000)
-    }
+    /** CPU temperature in °C. Android only lets root read it. */
+    fun readTemp(): Int? = Root.run("cat ${CarConf.TEMP_FILE}").out.trim().toIntOrNull()?.div(1000)
 
     private fun check(ctx: Context) {
         val t = readTemp() ?: return

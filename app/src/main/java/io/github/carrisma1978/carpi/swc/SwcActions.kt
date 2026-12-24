@@ -31,6 +31,7 @@ object SwcActions {
             SwcAction.PREVIOUS -> mediaKey(am, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
             SwcAction.LAUNCH -> launch(ctx, app)
             SwcAction.NAV -> launch(ctx, SwcConfig.navApp(Prefs(ctx)).ifEmpty { SwcConfig.GOOGLE_MAPS })
+            SwcAction.SWITCH -> worker.execute { switchApps(ctx) }
             SwcAction.HOME -> worker.execute { Root.run("input keyevent 3") }
             SwcAction.BACK -> worker.execute { Root.run("input keyevent 4") }
             SwcAction.DIM -> Dimmer.setOn(ctx, !Prefs(ctx).dimOn)
@@ -46,12 +47,29 @@ object SwcActions {
         am.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_UP, code, 0))
     }
 
-    private fun launch(ctx: Context, pkg: String) {
+    private fun launch(ctx: Context, pkg: String) = worker.execute { open(ctx, pkg) }
+
+    /** Brings an app to the front, started if needed. Blocking (root). */
+    private fun open(ctx: Context, pkg: String) {
         if (pkg.isEmpty()) return
         val i = ctx.packageManager.getLaunchIntentForPackage(pkg) ?: return
-        // Background starts are blocked for normal apps; root's "am start" is not.
         val comp = i.component?.flattenToShortString() ?: return
-        worker.execute { Root.run("am start -n $comp") }
+        // Background starts are blocked for normal apps; root's "am start" is not.
+        // Same intent and flags as a launcher icon, so a running app returns to the page it was on.
+        Root.run("am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n '$comp'")
+    }
+
+    /** App 1 in front: opens app 2. Anything else in front: opens app 1. */
+    private fun switchApps(ctx: Context) {
+        val prefs = Prefs(ctx)
+        val one = SwcConfig.switchApp(prefs, 1)
+        val two = SwcConfig.switchApp(prefs, 2)
+        // Asked with root: usage events only go back a few hours and need their own permission.
+        val front = Root.run("dumpsys activity activities | grep -m1 topResumedActivity=").out
+            .substringBefore('/').substringAfterLast(' ')
+        val next = if (one.isEmpty() || (front == one && two.isNotEmpty())) two else one
+        Log.i(TAG, "switch: $front in front, opening $next")
+        open(ctx, next)
     }
 
     /** Apps that can show a map location (navigation apps): package to label. */

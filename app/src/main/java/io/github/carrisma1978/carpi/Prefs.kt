@@ -73,6 +73,19 @@ class Prefs(context: Context) {
         get() = sp.getInt("hw_bar_color", 0xFFC2185B.toInt())
         set(value) = sp.edit().putInt("hw_bar_color", value).apply()
 
+    // Volume widget
+    var volOpacity: Int
+        get() = sp.getInt("vol_opacity", hwOpacity)
+        set(value) = sp.edit().putInt("vol_opacity", value).apply()
+    var volBarColor: Int
+        get() = sp.getInt("vol_bar_color", hwBarColor)
+        set(value) = sp.edit().putInt("vol_bar_color", value).apply()
+    /** First time: takes the HW monitor's look, so later changes there don't alter this one. */
+    fun initVolumeLook() {
+        if (!sp.contains("vol_opacity")) volOpacity = hwOpacity
+        if (!sp.contains("vol_bar_color")) volBarColor = hwBarColor
+    }
+
     // Start-up sound
     /** content:// URI of the chosen sound; "" = none chosen yet. */
     var startupUri: String

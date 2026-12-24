@@ -3,4 +3,16 @@
     <string name="app_name">CarPi</string>
     <string name="hw_widget_label">CarPi HW monitor</string>
     <string name="hw_widget_description">CPU temperature and use, RAM, SD card and fan</string>
+    <string name="volume_row_info_label">Volume: Single Row</string>
+    <string name="volume_row_info_text">A slim strip with ten blocks</string>
+    <string name="volume_widget_info_label">Volume: Two Rows</string>
+    <string name="volume_widget_info_text">Large − and + above ten blocks</string>
+    <string name="volume_rising_info_label">Volume: Rising Bars</string>
+    <string name="volume_rising_info_text">Ten bars that get taller as it gets louder</string>
+    <string name="volume_vertical_10_info_label">Vertical, Ten</string>
+    <string name="volume_vertical_10_info_text">Volume with −, + and ten blocks</string>
+    <string name="volume_vertical_5_info_label">Vertical, Five</string>
+    <string name="volume_vertical_5_info_text">Volume with −, + and five big blocks</string>
+    <string name="volume_vertical_plain_info_label">Vertical, Simple</string>
+    <string name="volume_vertical_plain_info_text">Volume with ten blocks, no − or +</string>
 </resources>

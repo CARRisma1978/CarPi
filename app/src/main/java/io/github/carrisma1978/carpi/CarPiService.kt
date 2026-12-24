@@ -16,6 +16,7 @@ import android.os.Looper
 import android.provider.Settings
 import io.github.carrisma1978.carpi.calls.CallLink
 import io.github.carrisma1978.carpi.display.Dimmer
+import io.github.carrisma1978.carpi.media.VolumeWidget
 import io.github.carrisma1978.carpi.monitor.HotWarning
 import io.github.carrisma1978.carpi.monitor.HwMonitor
 import io.github.carrisma1978.carpi.monitor.HwOverlay
@@ -23,7 +24,7 @@ import io.github.carrisma1978.carpi.swc.SwcEngine
 
 /**
  * The always-on "CarPi service". It links Android's brightness slider to the screen's
- * USB backlight and runs the HW monitor, the steering-wheel board, the call link to the
+ * USB backlight and runs the HW monitor, the volume widget, the steering-wheel board, the call link to the
  * phone and the hot CPU warning.
  */
 class CarPiService : Service() {
@@ -41,6 +42,7 @@ class CarPiService : Service() {
         Dimmer.apply(this)
         HwMonitor.start(this)
         HwOverlay.sync(this)
+        VolumeWidget.start(this)
         SwcEngine.start(this)
         CallLink.start(this)
         // The hot warning and the fan icon are notifications: Android 13+ needs this permission
@@ -56,6 +58,7 @@ class CarPiService : Service() {
     override fun onDestroy() {
         HwOverlay.hide(this)
         HwMonitor.stop()
+        VolumeWidget.stop(this)
         HotWarning.stop()
         io.github.carrisma1978.carpi.monitor.FanIcon.stop(this)
         contentResolver.unregisterContentObserver(sliderObserver)

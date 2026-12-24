@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Media volume widget, rising bars. The whole column of a bar takes the tap. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/vol_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/vol_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/hw_bg" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="bottom"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/vol_mute"
+                android:layout_width="48dp"
+                android:layout_height="52dp"
+                android:background="@drawable/vol_button"
+                android:contentDescription="Mute"
+                android:scaleType="center"
+                android:src="@drawable/ic_vol_on" />
+            <TextView
+                android:id="@+id/vol_down"
+                android:layout_width="48dp"
+                android:layout_height="52dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/vol_button"
+                android:contentDescription="Volume down"
+                android:gravity="center"
+                android:text="−"
+                android:textColor="#FFFFFF"
+                android:textSize="24sp" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/vol_c1"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="2dp">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="9" />
+                    <ImageView
+                        android:id="@+id/vol_b1"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="3.5"
+                        android:contentDescription="Volume 10 %"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/vol_block"
+                        android:tint="#C2185B" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/vol_c2"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="2dp">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="8" />
+                    <ImageView
+                        android:id="@+id/vol_b2"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="4.5"
+                        android:contentDescription="Volume 20 %"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/vol_block"
+                        android:tint="#C2185B" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/vol_c3"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="2dp">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="7" />
+                    <ImageView
+                        android:id="@+id/vol_b3"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="5.5"
+                        android:contentDescription="Volume 30 %"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/vol_block"
+                        android:tint="#C2185B" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/vol_c4"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="2dp">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="6" />
+                    <ImageView
+                        android:id="@+id/vol_b4"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="6.5"
+                        android:contentDescription="Volume 40 %"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/vol_block"
+                        android:tint="#C2185B" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/vol_c5"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="2dp">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="5" />
+                    <ImageView
+                        android:id="@+id/vol_b5"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="7.5"
+                        android:contentDescription="Volume 50 %"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/vol_block"
+                        android:tint="#C2185B" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/vol_c6"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="2dp">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="4" />
+                    <ImageView
+                        android:id="@+id/vol_b6"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="8.5"
+                        android:contentDescription="Volume 60 %"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/vol_block"
+                        android:tint="#3A4057" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/vol_c7"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="2dp">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="3" />
+                    <ImageView
+                        android:id="@+id/vol_b7"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="9.5"
+                        android:contentDescription="Volume 70 %"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/vol_block"
+                        android:tint="#3A4057" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/vol_c8"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="2dp">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="2" />
+                    <ImageView
+                        android:id="@+id/vol_b8"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="10.5"
+                        android:contentDescription="Volume 80 %"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/vol_block"
+                        android:tint="#3A4057" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/vol_c9"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="2dp">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+                    <ImageView
+                        android:id="@+id/vol_b9"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="11.5"
+                        android:contentDescription="Volume 90 %"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/vol_block"
+                        android:tint="#3A4057" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/vol_c10"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="2dp">
+
+                    <ImageView
+                        android:id="@+id/vol_b10"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="12.5"
+                        android:contentDescription="Volume 100 %"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/vol_block"
+                        android:tint="#3A4057" />
+                </LinearLayout>
+            </LinearLayout>
+            <TextView
+                android:id="@+id/vol_up"
+                android:layout_width="48dp"
+                android:layout_height="52dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/vol_button"
+                android:contentDescription="Volume up"
+                android:gravity="center"
+                android:text="+"
+                android:textColor="#FFFFFF"
+                android:textSize="24sp" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/vol_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="50 %"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</FrameLayout>

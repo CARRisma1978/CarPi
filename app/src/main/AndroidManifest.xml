@@ -95,6 +95,74 @@
                 android:resource="@xml/hw_widget_info" />
         </receiver>
 
+        <!-- Home-screen media volume widget, one per layout -->
+        <receiver
+            android:name=".media.VolumeWidgetRow"
+            android:exported="false"
+            android:label="@string/volume_row_info_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/volume_row_info" />
+        </receiver>
+        <receiver
+            android:name=".media.VolumeWidget"
+            android:exported="false"
+            android:label="@string/volume_widget_info_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/volume_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".media.VolumeWidgetRising"
+            android:exported="false"
+            android:label="@string/volume_rising_info_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/volume_rising_info" />
+        </receiver>
+        <receiver
+            android:name=".media.VolumeWidgetVertical10"
+            android:exported="false"
+            android:label="@string/volume_vertical_10_info_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/volume_vertical_10_info" />
+        </receiver>
+        <receiver
+            android:name=".media.VolumeWidgetVertical5"
+            android:exported="false"
+            android:label="@string/volume_vertical_5_info_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/volume_vertical_5_info" />
+        </receiver>
+        <receiver
+            android:name=".media.VolumeWidgetVerticalPlain"
+            android:exported="false"
+            android:label="@string/volume_vertical_plain_info_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/volume_vertical_plain_info" />
+        </receiver>
+
         <!-- Sets the screen brightness at start-up -->
         <receiver
             android:name=".BootReceiver"

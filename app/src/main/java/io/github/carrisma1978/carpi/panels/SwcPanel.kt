@@ -93,7 +93,7 @@ class SwcPanel(activity: Activity) : Panel(activity) {
         addView(rows)
         buildRows()
 
-        // No-button level + add
+        // No-button level
         addView(LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -102,8 +102,6 @@ class SwcPanel(activity: Activity) : Panel(activity) {
             idleText = text("", 17f)
             addView(idleText, LinearLayout.LayoutParams(dp(70), WRAP_CONTENT))
             addView(smallButton("Learn") { startLearn(-1) }, LinearLayout.LayoutParams(dp(92), dp(48)))
-            addView(View(activity), LinearLayout.LayoutParams(0, 1, 1f))
-            addView(smallButton("+ Add Button") { addButton() }, LinearLayout.LayoutParams(WRAP_CONTENT, dp(48)))
         })
         // Navigation app for "Open navigation app"
         addView(LinearLayout(activity).apply {
@@ -113,10 +111,23 @@ class SwcPanel(activity: Activity) : Panel(activity) {
             addView(text("Navigation App", 17f), LinearLayout.LayoutParams(dp(170), WRAP_CONTENT))
             navButton = smallButton(navLabel()) { pickNavApp() }
             addView(navButton, LinearLayout.LayoutParams(dp(260), dp(48)))
-            addView(text("  Used by \"Open navigation app\"", 13f, dim = true))
+            addView(text("  Used by \"Open Navigation App\"", 13f, dim = true))
         })
 
-        addView(text("Tap a button's name to rename it; long-press the name to remove it.", 13f, dim = true)
+        // The two apps for "Switch Between Apps"
+        addView(LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(6), 0, 0)
+            addView(text("Switch Between", 17f), LinearLayout.LayoutParams(dp(170), WRAP_CONTENT))
+            switchButtons = (1..2).map { n -> smallButton(switchLabel(n)) { pickSwitchApp(n) } }
+            switchButtons.forEach {
+                addView(it, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) })
+            }
+        })
+        addView(text("Used by \"Switch Between Apps\": opens app 1, or app 2 if app 1 is on screen", 13f, dim = true))
+
+        addView(text("Tap a button's name to rename it.", 13f, dim = true)
             .apply { setPadding(0, dp(8), 0, 0) })
         showIdle()
     }
@@ -130,7 +141,6 @@ class SwcPanel(activity: Activity) : Panel(activity) {
                 setPadding(0, dp(3), 0, dp(3))
                 addView(text(b.name, 18f, bold = true).apply {
                     setOnClickListener { rename(i) }
-                    setOnLongClickListener { remove(i); true }
                 }, LinearLayout.LayoutParams(dp(100), WRAP_CONTENT))
                 addView(text(if (b.learned) String.format(Locale.UK, "%.2f", b.volts) else "—", 17f,
                     dim = !b.learned), LinearLayout.LayoutParams(dp(70), WRAP_CONTENT))
@@ -167,6 +177,7 @@ class SwcPanel(activity: Activity) : Panel(activity) {
                 if (a == SwcAction.LAUNCH) pickApp(i, long) else update(i) {
                     if (long) it.copy(long = a) else it.copy(short = a)
                 }
+                if (a == SwcAction.SWITCH) pickMissingSwitchApp()
             }.show()
     }
 
@@ -202,28 +213,37 @@ class SwcPanel(activity: Activity) : Panel(activity) {
             }.show()
     }
 
+    private lateinit var switchButtons: List<Button>
+
+    private fun switchLabel(n: Int): String {
+        val pkg = SwcConfig.switchApp(prefs, n)
+        return "$n: " + if (pkg.isEmpty()) "Choose…" else appLabel(pkg)
+    }
+
+    /** Opens the list for app 1, then app 2, if they haven't been chosen yet. */
+    private fun pickMissingSwitchApp() {
+        (1..2).firstOrNull { SwcConfig.switchApp(prefs, it).isEmpty() }?.let { pickSwitchApp(it, thenMissing = true) }
+    }
+
+    private fun pickSwitchApp(n: Int, thenMissing: Boolean = false) {
+        // CarPi is left out: the wheel buttons don't act while it is on screen.
+        val other = SwcConfig.switchApp(prefs, 3 - n)
+        val apps = SwcActions.launcherApps(activity).filter { it.first != activity.packageName && it.first != other }
+        AlertDialog.Builder(activity)
+            .setTitle("Switch Between: App $n")
+            .setItems(apps.map { it.second }.toTypedArray()) { _, which ->
+                SwcConfig.setSwitchApp(prefs, n, apps[which].first)
+                switchButtons[n - 1].text = switchLabel(n)
+                if (thenMissing) pickMissingSwitchApp()
+            }.show()
+    }
+
     private fun rename(i: Int) {
         val edit = EditText(activity).apply { setText(buttons[i].name); setSelectAllOnFocus(true) }
         AlertDialog.Builder(activity).setTitle("Button Name").setView(edit)
             .setPositiveButton("OK") { _, _ ->
                 val n = edit.text.toString().trim()
                 if (n.isNotEmpty()) update(i) { it.copy(name = n) }
-            }.setNegativeButton("Cancel", null).show()
-    }
-
-    private fun remove(i: Int) {
-        AlertDialog.Builder(activity).setMessage("Remove ${buttons[i].name}?")
-            .setPositiveButton("Remove") { _, _ ->
-                buttons.removeAt(i); save()
-            }.setNegativeButton("Cancel", null).show()
-    }
-
-    private fun addButton() {
-        val edit = EditText(activity).apply { hint = "Name" }
-        AlertDialog.Builder(activity).setTitle("New Button").setView(edit)
-            .setPositiveButton("Add") { _, _ ->
-                val n = edit.text.toString().trim()
-                if (n.isNotEmpty()) { buttons.add(SwcButton(n)); save() }
             }.setNegativeButton("Cancel", null).show()
     }
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The gap to the next block is part of the picture, so a tap there still counts. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/vol_block"
+    android:insetTop="2dp"
+    android:insetBottom="2dp" />

@@ -1,8 +1,9 @@
-# CarPi steering-wheel controls: SparkFun Pro Micro RP2040, CircuitPython.
+# CarPi steering-wheel controls: Raspberry Pi Pico, CircuitPython.
 # Streams the voltage on A0 over USB serial; the CarPi app decodes the buttons.
 #
-# Wiring: 2.2 kOhm resistor from 3V3 to A0. SWC signal wire (KEY1) to A0,
-# SWC ground wire to GND.
+# Wiring: 2.2 kOhm from 3V3 (pin 36) to the SWC signal wire (KEY1), and
+# 10 kOhm (protection) from that same join to A0 (GP26, pin 31).
+# SWC ground wire to GND (pin 38).
 #
 # Output, about 30 times a second:
 #   CARPI-SWC        identifies the board (at start and every few seconds)

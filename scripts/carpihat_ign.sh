@@ -18,6 +18,9 @@
 #  - ILLUM: when the car lights have been on/off for ILLUM_STEADY s, tells the
 #    CarPi app, which applies the night actions chosen there (screen dim, dark
 #    theme). Without the app it switches Android's dark theme itself.
+#  - Boot animation: once Android has started, unmounts the animation chosen in the
+#    CarPi app. Left mounted, it stops Android closing its storage cleanly at
+#    shutdown, and the next start-up is held up by a repair.
 #  - RTC: saves the system time to the CarPiHAT clock chip before shutdown.
 #
 # Settings come from CONF (/data/adb/carpi/carpi.conf), edited by the CarPi
@@ -26,6 +29,7 @@
 # below. If the file is missing, it is created with the defaults.
 #
 # Changes:
+#  23 Dec 2026: boot animation file released after start-up.
 #  18 Dec 2026: FAN_MODE (Off / On / Auto) and the Test fan run (FAN_TEST).
 #  15 Dec 2026: settings read from CONF; installed by the CarPi app.
 #               Wi-Fi power saving kept off (the hub dropped the Pi with
@@ -316,6 +320,37 @@ save_rtc() {
     fi
 }
 
+# ---------- boot animation ----------
+
+ANIM=/system/product/media/bootanimation.zip
+ANIM_SHOWN=/dev/carpi_bootanim_md5   # for the app's Boot page; gone at power-off
+
+anim_mounted() {
+    nsenter -t 1 -m -- grep -qE ' /(system/)?product/media/bootanimation.zip ' /proc/mounts
+}
+
+# Magisk mounts it again at the next start-up. Tried for up to a minute, as the
+# animation may still be playing.
+release_anim() {
+    n=0
+    while anim_mounted; do
+        if [ "$(getprop init.svc.bootanim)" != "running" ]; then
+            md5=$(nsenter -t 1 -m -- md5sum $ANIM | cut -d' ' -f1)
+            if nsenter -t 1 -m -- umount $ANIM 2>/dev/null; then
+                echo "$md5" > $ANIM_SHOWN
+                log "boot animation file released"
+                return
+            fi
+        fi
+        n=$((n + 1))
+        if [ "$n" -ge 30 ]; then
+            log "WARNING: could not release the boot animation file"
+            return
+        fi
+        sleep 2
+    done
+}
+
 # ---------- main loop ----------
 
 watch_car() {
@@ -361,6 +396,8 @@ watch_car() {
         out0 1
         log "OUT0 on (amp)"
     fi
+
+    release_anim &
 
     last_lights=""
     lights_seen=""

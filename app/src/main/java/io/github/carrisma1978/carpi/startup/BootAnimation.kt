@@ -27,6 +27,8 @@ object BootAnimation {
     private const val SYSTEM_FILE = "/product/media/bootanimation.zip"
     /** Name of the choice, kept in the module (the module is the one source of truth). */
     private const val CHOICE = "$MODULE/carpi_choice"
+    /** Written by carpihat_ign.sh: md5 of the animation this start-up used, once it has let go of the file. */
+    private const val SHOWN = "/dev/carpi_bootanim_md5"
     const val MAX_BYTES = 100L * 1024 * 1024
     /** Folder in the Pi's internal storage where "Choose a file…" opens. */
     const val FOLDER = "boot-animations"
@@ -71,7 +73,8 @@ object BootAnimation {
             // Is anything laid over /product/media now (Magisk's mount, seen from init's namespace)?
             "nsenter -t 1 -m -- cat /proc/mounts | grep -qE ' /(system/)?product/media(/bootanimation.zip)? ' && echo mounted || echo plain",
             "md5sum $SYSTEM_FILE | cut -d' ' -f1",
-            "md5sum $MEDIA/bootanimation.zip 2>/dev/null | cut -d' ' -f1",
+            "md5sum $MEDIA/bootanimation.zip 2>/dev/null | cut -d' ' -f1 | grep . || echo",
+            "cat $SHOWN 2>/dev/null || echo",
         )
         Root.run("[ -d /sdcard/$FOLDER ] || mkdir -p /sdcard/$FOLDER")   // where "Choose a file…" opens
         val lines = r.out.lines().map { it.trim() }
@@ -79,6 +82,8 @@ object BootAnimation {
         val mounted = lines.getOrNull(1) == "mounted"
         val systemMd5 = lines.getOrNull(2).orEmpty()
         val moduleMd5 = lines.getOrNull(3).orEmpty()
+        // What this start-up showed: noted by the script when it unmounted the file, or still mounted.
+        val shownMd5 = lines.getOrNull(4).orEmpty().ifEmpty { if (mounted) systemMd5 else "" }
         // Nothing laid over it: the file in place is LineageOS's own. Keep a copy for previews.
         val copy = lineageCopy(ctx)
         if (!copy.exists() && !mounted && systemMd5.isNotEmpty()) {
@@ -88,7 +93,7 @@ object BootAnimation {
             if (tmp.length() > 0) tmp.renameTo(copy)
         }
         val chosen = choices(ctx).firstOrNull { it.id == id } ?: DEFAULT
-        val inUse = if (chosen.id == DEFAULT.id) !mounted else mounted && moduleMd5.isNotEmpty() && moduleMd5 == systemMd5
+        val inUse = if (chosen.id == DEFAULT.id) shownMd5.isEmpty() else moduleMd5.isNotEmpty() && moduleMd5 == shownMd5
         return State(chosen, inUse)
     }
 

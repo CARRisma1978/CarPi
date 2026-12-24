@@ -15,6 +15,7 @@ enum class SwcAction(val label: String) {
     PREVIOUS("Previous Track"),
     LAUNCH("Open an App…"),
     NAV("Open Navigation App"),
+    SWITCH("Switch Between Apps"),
     HOME("Home"),
     BACK("Back"),
     DIM("Screen Dim On/Off"),
@@ -87,6 +88,10 @@ object SwcConfig {
     fun navApp(prefs: Prefs) = prefs.getString("swc_nav_app", "") ?: ""
     fun setNavApp(prefs: Prefs, pkg: String) = prefs.putString("swc_nav_app", pkg)
     const val GOOGLE_MAPS = "com.google.android.apps.maps"
+
+    /** The two apps SWITCH goes between (n = 1 or 2); "" = not chosen. */
+    fun switchApp(prefs: Prefs, n: Int) = prefs.getString("swc_switch_app$n", "") ?: ""
+    fun setSwitchApp(prefs: Prefs, n: Int, pkg: String) = prefs.putString("swc_switch_app$n", pkg)
 
     /** Level with no button pressed (3.30 V on the bench, about 2.70 V in the Honda). < 0 = not learned. */
     fun idleVolts(prefs: Prefs) = prefs.getString(KEY_IDLE, null)?.toFloatOrNull() ?: -1f

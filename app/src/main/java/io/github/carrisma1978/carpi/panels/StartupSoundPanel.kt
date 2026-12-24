@@ -14,15 +14,17 @@ import android.widget.Switch
 import android.widget.TextView
 import io.github.carrisma1978.carpi.Prefs
 import io.github.carrisma1978.carpi.R
+import io.github.carrisma1978.carpi.Root
 import io.github.carrisma1978.carpi.startup.BootApps
 import io.github.carrisma1978.carpi.startup.BootAnimView
 import io.github.carrisma1978.carpi.startup.BootAnimation
+import io.github.carrisma1978.carpi.startup.FastBoot
 import io.github.carrisma1978.carpi.startup.StartupSound
 import io.github.carrisma1978.carpi.startup.StartupSpeech
 import kotlin.concurrent.thread
 
 /**
- * Boot: the boot animation (LineageOS's own, built-in ones or a file, via a Magisk module),
+ * Boot: Faster Start-up (see [FastBoot]), the boot animation (LineageOS's own, built-in ones or a file, via a Magisk module),
  * then Start-up apps (which apps' boot receivers may run, see [BootApps]),
  * then the start-up sound: on/off, the sound (notification sounds or a file), its volume,
  * wait after the amp.
@@ -41,6 +43,8 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
     private var previewFile: java.io.File? = null
     /** A new file being previewed: kept as "your file" only when it is used. */
     private var pendingName: String? = null
+    private lateinit var fastSwitch: Switch
+    private lateinit var fastText: TextView
     private lateinit var appsText: TextView
     private lateinit var timesText: TextView
     private var apps: List<BootApps.App> = emptyList()
@@ -49,8 +53,21 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
     override fun createView(): View = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
 
+        // ----- Faster start-up -----
+        fastSwitch = Switch(activity).apply {
+            text = "Faster Start-up"
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(activity.getColor(R.color.text))
+            isEnabled = false   // until the setting has been read
+        }
+        addView(fastSwitch, LinearLayout.LayoutParams(dp(480), WRAP_CONTENT))
+        fastText = text(FAST_HINT, 14f, dim = true)
+        addView(fastText)
+        loadFast()
+
         // ----- Boot animation -----
-        addView(text("Boot Animation", 20f, bold = true))
+        addView(text("Boot Animation", 20f, bold = true).apply { setPadding(0, dp(28), 0, 0) })
         animText = text("…", 16f)
         addView(animText)
         animPreview = BootAnimView(activity)
@@ -160,6 +177,32 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
     }
 
     override fun onHidden() { StartupSound.stop(activity); StartupSpeech.stop(); animPreview.stop(); recordSoon(0) }
+
+    // ----- faster start-up -----
+
+    /** Shows what /boot/cmdline.txt really says (a system update can put the old file back). */
+    private fun loadFast() = thread(isDaemon = true) {
+        val s = FastBoot.state()
+        activity.runOnUiThread {
+            fastSwitch.setOnCheckedChangeListener(null)
+            fastSwitch.isChecked = s.on == true
+            fastSwitch.isEnabled = s.on != null
+            fastText.text = if (s.on != null) FAST_HINT else "Not available: ${s.problem}."
+            fastSwitch.setOnCheckedChangeListener { _, on -> setFast(on) }
+        }
+    }
+
+    private fun setFast(on: Boolean) {
+        fastSwitch.isEnabled = false
+        thread(isDaemon = true) {
+            val err = FastBoot.set(on)
+            activity.runOnUiThread {
+                toast(if (err != null) "Could not change it: $err"
+                    else "Faster Start-up ${if (on) "on" else "off"} from the next start-up")
+                loadFast()
+            }
+        }
+    }
 
     // ----- boot animation -----
 
@@ -583,8 +626,16 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType("audio/*")
             .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("audio/x-wav", "audio/wav", "audio/ogg", "audio/mpeg", "application/ogg"))
-        try { activity.startActivityForResult(i, REQUEST_FILE) }
-        catch (e: Exception) { toast("No file picker on this device") }
+            // Opens in the Sounds folder (made if missing) rather than Downloads.
+            .putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI,
+                Uri.parse("content://com.android.externalstorage.documents/document/primary%3A$SOUNDS_FOLDER"))
+        thread(isDaemon = true) {
+            Root.run("[ -d /sdcard/$SOUNDS_FOLDER ] || mkdir -p /sdcard/$SOUNDS_FOLDER")
+            activity.runOnUiThread {
+                try { activity.startActivityForResult(i, REQUEST_FILE) }
+                catch (e: Exception) { toast("No file picker on this device") }
+            }
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -628,6 +679,8 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
     private companion object {
         const val REQUEST_FILE = 41
         const val REQUEST_ANIM = 42
+        const val SOUNDS_FOLDER = "Sounds"
+        const val FAST_HINT = "Stops the Pi sending its start-up log to the serial port. Takes effect at the next start-up."
         const val MAX_FILE_BYTES = 20L * 1024 * 1024
     }
 }
