@@ -39,8 +39,8 @@ class MediaPlayerPanel(activity: Activity) : Panel(activity) {
 
         // Volume widget
         addView(text("Volume Widget", 18f, bold = true))
-        addView(text("To add it, long-press the home screen → Widgets → CarPi. There are six layouts; " +
-            "these settings apply to all of them.",
+        addView(text("To add it, long-press the home screen → Widgets → CarPi. There are six layouts " +
+            "and four icons; an icon opens a wide slider. These settings apply to all of them.",
             14f, dim = true))
         volPreview = VolumeWidget.views(activity).apply(activity, this)
         addView(volPreview, LinearLayout.LayoutParams(dp(400), dp(130)).apply { topMargin = dp(8); bottomMargin = dp(8) })
@@ -48,6 +48,16 @@ class MediaPlayerPanel(activity: Activity) : Panel(activity) {
             prefs.volOpacity = it; VolumeWidget.update(activity)
         }
         colourRow(this, { prefs.volBarColor }) { prefs.volBarColor = it; VolumeWidget.update(activity) }
+        addView(text("Slider Position", 18f).apply { setPadding(0, dp(12), 0, dp(2)) })
+        addView(RadioGroup(activity).apply {
+            orientation = RadioGroup.HORIZONTAL
+            listOf("Near the Top", "Centre", "Near the Bottom").forEachIndexed { i, name ->
+                addView(radio(name, prefs.volSliderPosition == i) { prefs.volSliderPosition = i })
+            }
+        })
+        stepRow(this, "Show Slider For", "After the last touch, when opened from an icon", "s", 2, 10, 1, prefs.volSliderSeconds) {
+            prefs.volSliderSeconds = it
+        }
 
         // Now playing
         addView(text("Now Playing", 18f, bold = true).apply { setPadding(0, dp(24), 0, 0) })

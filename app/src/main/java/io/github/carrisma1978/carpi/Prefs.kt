@@ -80,6 +80,14 @@ class Prefs(context: Context) {
     var volBarColor: Int
         get() = sp.getInt("vol_bar_color", hwBarColor)
         set(value) = sp.edit().putInt("vol_bar_color", value).apply()
+    /** Where the volume slider opens: 0 near the top, 1 centre, 2 near the bottom. */
+    var volSliderPosition: Int
+        get() = sp.getInt("vol_slider_position", 1)
+        set(value) = sp.edit().putInt("vol_slider_position", value).apply()
+    /** How long the volume slider stays after the last touch, in seconds. */
+    var volSliderSeconds: Int
+        get() = sp.getInt("vol_slider_seconds", 3)
+        set(value) = sp.edit().putInt("vol_slider_seconds", value).apply()
     /** First time: takes the HW monitor's look, so later changes there don't alter this one. */
     fun initVolumeLook() {
         if (!sp.contains("vol_opacity")) volOpacity = hwOpacity
@@ -94,7 +102,7 @@ class Prefs(context: Context) {
     var startupName: String
         get() = sp.getString("startup_name", "") ?: ""
         set(value) = sp.edit().putString("startup_name", value).apply()
-    /** Percent of the media volume's maximum, used just for the start-up sound. */
+    /** Percent of the media volume's maximum, used just for the start-up sound (shown as 1–25 = this / 4). */
     var startupVolume: Int
         get() = sp.getInt("startup_volume", 40)
         set(value) = sp.edit().putInt("startup_volume", value).apply()

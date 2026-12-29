@@ -63,13 +63,13 @@
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="9" />
+                        android:layout_weight="9.00" />
                     <ImageView
                         android:id="@+id/vol_b1"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="3.5"
-                        android:contentDescription="Volume 10 %"
+                        android:layout_weight="3.50"
+                        android:contentDescription="Volume 2"
                         android:scaleType="fitXY"
                         android:src="@drawable/vol_block"
                         android:tint="#C2185B" />
@@ -85,13 +85,13 @@
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="8" />
+                        android:layout_weight="8.18" />
                     <ImageView
                         android:id="@+id/vol_b2"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="4.5"
-                        android:contentDescription="Volume 20 %"
+                        android:layout_weight="4.32"
+                        android:contentDescription="Volume 4"
                         android:scaleType="fitXY"
                         android:src="@drawable/vol_block"
                         android:tint="#C2185B" />
@@ -107,13 +107,13 @@
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="7" />
+                        android:layout_weight="7.36" />
                     <ImageView
                         android:id="@+id/vol_b3"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="5.5"
-                        android:contentDescription="Volume 30 %"
+                        android:layout_weight="5.14"
+                        android:contentDescription="Volume 6"
                         android:scaleType="fitXY"
                         android:src="@drawable/vol_block"
                         android:tint="#C2185B" />
@@ -129,13 +129,13 @@
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="6" />
+                        android:layout_weight="6.55" />
                     <ImageView
                         android:id="@+id/vol_b4"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="6.5"
-                        android:contentDescription="Volume 40 %"
+                        android:layout_weight="5.95"
+                        android:contentDescription="Volume 8"
                         android:scaleType="fitXY"
                         android:src="@drawable/vol_block"
                         android:tint="#C2185B" />
@@ -151,13 +151,13 @@
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="5" />
+                        android:layout_weight="5.73" />
                     <ImageView
                         android:id="@+id/vol_b5"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="7.5"
-                        android:contentDescription="Volume 50 %"
+                        android:layout_weight="6.77"
+                        android:contentDescription="Volume 10"
                         android:scaleType="fitXY"
                         android:src="@drawable/vol_block"
                         android:tint="#C2185B" />
@@ -173,16 +173,16 @@
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="4" />
+                        android:layout_weight="4.91" />
                     <ImageView
                         android:id="@+id/vol_b6"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="8.5"
-                        android:contentDescription="Volume 60 %"
+                        android:layout_weight="7.59"
+                        android:contentDescription="Volume 12"
                         android:scaleType="fitXY"
                         android:src="@drawable/vol_block"
-                        android:tint="#3A4057" />
+                        android:tint="#C2185B" />
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/vol_c7"
@@ -195,16 +195,16 @@
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="3" />
+                        android:layout_weight="4.09" />
                     <ImageView
                         android:id="@+id/vol_b7"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="9.5"
-                        android:contentDescription="Volume 70 %"
+                        android:layout_weight="8.41"
+                        android:contentDescription="Volume 14"
                         android:scaleType="fitXY"
                         android:src="@drawable/vol_block"
-                        android:tint="#3A4057" />
+                        android:tint="#7E2C59" />
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/vol_c8"
@@ -217,13 +217,13 @@
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="2" />
+                        android:layout_weight="3.27" />
                     <ImageView
                         android:id="@+id/vol_b8"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="10.5"
-                        android:contentDescription="Volume 80 %"
+                        android:layout_weight="9.23"
+                        android:contentDescription="Volume 16"
                         android:scaleType="fitXY"
                         android:src="@drawable/vol_block"
                         android:tint="#3A4057" />
@@ -239,13 +239,13 @@
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="1" />
+                        android:layout_weight="2.45" />
                     <ImageView
                         android:id="@+id/vol_b9"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="11.5"
-                        android:contentDescription="Volume 90 %"
+                        android:layout_weight="10.05"
+                        android:contentDescription="Volume 18"
                         android:scaleType="fitXY"
                         android:src="@drawable/vol_block"
                         android:tint="#3A4057" />
@@ -258,12 +258,56 @@
                     android:orientation="vertical"
                     android:paddingHorizontal="2dp">
 
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1.64" />
                     <ImageView
                         android:id="@+id/vol_b10"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
-                        android:layout_weight="12.5"
-                        android:contentDescription="Volume 100 %"
+                        android:layout_weight="10.86"
+                        android:contentDescription="Volume 20"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/vol_block"
+                        android:tint="#3A4057" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/vol_c11"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="2dp">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="0.82" />
+                    <ImageView
+                        android:id="@+id/vol_b11"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="11.68"
+                        android:contentDescription="Volume 22"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/vol_block"
+                        android:tint="#3A4057" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/vol_c12"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="2dp">
+
+                    <ImageView
+                        android:id="@+id/vol_b12"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="12.50"
+                        android:contentDescription="Volume 24"
                         android:scaleType="fitXY"
                         android:src="@drawable/vol_block"
                         android:tint="#3A4057" />
@@ -288,7 +332,7 @@
             android:layout_marginTop="4dp"
             android:gravity="center"
             android:maxLines="1"
-            android:text="50 %"
+            android:text="13"
             android:textColor="#FFFFFF"
             android:textSize="18sp"
             android:textStyle="bold" />

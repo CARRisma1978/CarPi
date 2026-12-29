@@ -50,7 +50,7 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:contentDescription="Volume 10 %"
+                android:contentDescription="Volume 2"
                 android:scaleType="fitXY"
                 android:src="@drawable/vol_block_h"
                 android:tint="#C2185B" />
@@ -59,7 +59,7 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:contentDescription="Volume 20 %"
+                android:contentDescription="Volume 4"
                 android:scaleType="fitXY"
                 android:src="@drawable/vol_block_h"
                 android:tint="#C2185B" />
@@ -68,7 +68,7 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:contentDescription="Volume 30 %"
+                android:contentDescription="Volume 6"
                 android:scaleType="fitXY"
                 android:src="@drawable/vol_block_h"
                 android:tint="#C2185B" />
@@ -77,7 +77,7 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:contentDescription="Volume 40 %"
+                android:contentDescription="Volume 8"
                 android:scaleType="fitXY"
                 android:src="@drawable/vol_block_h"
                 android:tint="#C2185B" />
@@ -86,7 +86,7 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:contentDescription="Volume 50 %"
+                android:contentDescription="Volume 10"
                 android:scaleType="fitXY"
                 android:src="@drawable/vol_block_h"
                 android:tint="#C2185B" />
@@ -95,25 +95,25 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:contentDescription="Volume 60 %"
+                android:contentDescription="Volume 12"
                 android:scaleType="fitXY"
                 android:src="@drawable/vol_block_h"
-                android:tint="#3A4057" />
+                android:tint="#C2185B" />
             <ImageView
                 android:id="@+id/vol_b7"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:contentDescription="Volume 70 %"
+                android:contentDescription="Volume 14"
                 android:scaleType="fitXY"
                 android:src="@drawable/vol_block_h"
-                android:tint="#3A4057" />
+                android:tint="#7E2C59" />
             <ImageView
                 android:id="@+id/vol_b8"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:contentDescription="Volume 80 %"
+                android:contentDescription="Volume 16"
                 android:scaleType="fitXY"
                 android:src="@drawable/vol_block_h"
                 android:tint="#3A4057" />
@@ -122,7 +122,7 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:contentDescription="Volume 90 %"
+                android:contentDescription="Volume 18"
                 android:scaleType="fitXY"
                 android:src="@drawable/vol_block_h"
                 android:tint="#3A4057" />
@@ -131,7 +131,25 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:contentDescription="Volume 100 %"
+                android:contentDescription="Volume 20"
+                android:scaleType="fitXY"
+                android:src="@drawable/vol_block_h"
+                android:tint="#3A4057" />
+            <ImageView
+                android:id="@+id/vol_b11"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:contentDescription="Volume 22"
+                android:scaleType="fitXY"
+                android:src="@drawable/vol_block_h"
+                android:tint="#3A4057" />
+            <ImageView
+                android:id="@+id/vol_b12"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:contentDescription="Volume 24"
                 android:scaleType="fitXY"
                 android:src="@drawable/vol_block_h"
                 android:tint="#3A4057" />
@@ -154,7 +172,7 @@
             android:layout_marginStart="4dp"
             android:gravity="center"
             android:maxLines="1"
-            android:text="50 %"
+            android:text="13"
             android:textColor="#FFFFFF"
             android:textSize="18sp"
             android:textStyle="bold" />

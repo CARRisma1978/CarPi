@@ -19,12 +19,13 @@ import io.github.carrisma1978.carpi.startup.BootApps
 import io.github.carrisma1978.carpi.startup.BootAnimView
 import io.github.carrisma1978.carpi.startup.BootAnimation
 import io.github.carrisma1978.carpi.startup.FastBoot
+import io.github.carrisma1978.carpi.startup.StorageClean
 import io.github.carrisma1978.carpi.startup.StartupSound
 import io.github.carrisma1978.carpi.startup.StartupSpeech
 import kotlin.concurrent.thread
 
 /**
- * Boot: Faster Start-up (see [FastBoot]), the boot animation (LineageOS's own, built-in ones or a file, via a Magisk module),
+ * Boot: Faster Start-up (see [FastBoot]), Storage Clean-up (see [StorageClean]), the boot animation (LineageOS's own, built-in ones or a file, via a Magisk module),
  * then Start-up apps (which apps' boot receivers may run, see [BootApps]),
  * then the start-up sound: on/off, the sound (notification sounds or a file), its volume,
  * wait after the amp.
@@ -45,6 +46,10 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
     private var pendingName: String? = null
     private lateinit var fastSwitch: Switch
     private lateinit var fastText: TextView
+    private lateinit var cleanSwitch: Switch
+    private lateinit var cleanOften: Button
+    private lateinit var cleanLast: TextView
+    private lateinit var cleanRun: Button
     private lateinit var appsText: TextView
     private lateinit var timesText: TextView
     private var apps: List<BootApps.App> = emptyList()
@@ -91,6 +96,33 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         }
         addView(useRow)
         loadAnimation()
+
+        // ----- Storage clean-up -----
+        cleanSwitch = Switch(activity).apply {
+            text = "Storage Clean-up"
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(activity.getColor(R.color.text))
+            setPadding(0, dp(28), 0, 0)
+            isEnabled = false   // until the setting has been read
+        }
+        addView(cleanSwitch, LinearLayout.LayoutParams(dp(480), WRAP_CONTENT))
+        addView(text(CLEAN_HINT, 14f, dim = true))
+        addView(text("Android's default: on, every 3 days.", 14f, dim = true))
+        addView(LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(0, dp(8), 0, 0)
+            addView(text("Run at Start-up Every", 17f))
+            cleanOften = button("…") { chooseCleanOften() }.apply { isEnabled = false }
+            addView(cleanOften, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
+            cleanRun = button("Run Now") { runClean() }
+            addView(cleanRun, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
+        })
+        cleanLast = text("", 14f, dim = true)
+        addView(cleanLast)
+        StorageClean.onChange = { loadClean() }
+        loadClean()
 
         // ----- Start-up apps -----
         addView(text("Start-up Apps", 20f, bold = true).apply { setPadding(0, dp(28), 0, 0) })
@@ -163,8 +195,8 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         })
         addView(text("Speed and pitch follow Android's Settings → Text-to-speech output.", 14f, dim = true))
 
-        addView(stepper("Volume", "For the sound and the message; the media volume is put back after.",
-            prefs.startupVolume, 5, 100, 5, "%") { prefs.startupVolume = it })
+        addView(stepper("Volume", "1 to 25, for the sound and the message; the media volume is put back after.",
+            (prefs.startupVolume + 2) / 4, 1, 25, 1, "") { prefs.startupVolume = it * 4 })
         addView(stepper("Wait After the Amp Comes On", "Gives the amp time to be ready.",
             prefs.startupDelay, 0, 10, 1, "s") { prefs.startupDelay = it })
 
@@ -176,7 +208,7 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         }
     }
 
-    override fun onHidden() { StartupSound.stop(activity); StartupSpeech.stop(); animPreview.stop(); recordSoon(0) }
+    override fun onHidden() { StorageClean.onChange = null; StartupSound.stop(activity); StartupSpeech.stop(); animPreview.stop(); recordSoon(0) }
 
     // ----- faster start-up -----
 
@@ -202,6 +234,64 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
                 loadFast()
             }
         }
+    }
+
+    // ----- storage clean-up -----
+
+    /** Shows Android's real setting and when it last ran. */
+    private fun loadClean() {
+        cleanRun.isEnabled = !StorageClean.running
+        if (StorageClean.running) cleanLast.text = "Running now… Leave the ignition on until it has finished."
+        thread(isDaemon = true) {
+            val s = StorageClean.state()
+            activity.runOnUiThread {
+                val days = s.days
+                cleanSwitch.setOnCheckedChangeListener(null)
+                cleanSwitch.isChecked = days != null && days > 0
+                cleanSwitch.isEnabled = days != null
+                cleanSwitch.setOnCheckedChangeListener { _, on -> setClean(if (on) StorageClean.daysWhenOn(prefs) else 0) }
+                cleanOften.text = StorageClean.label(if (days != null && days > 0) days else StorageClean.daysWhenOn(prefs)) + "  ▾"
+                cleanOften.isEnabled = days != null && days > 0
+                if (!StorageClean.running) cleanLast.text = when {
+                    days == null -> "Not available: no root access."
+                    s.lastRun == null -> "Last run: not known"
+                    else -> {
+                        val d = java.text.SimpleDateFormat("d MMM yyyy, HH:mm", java.util.Locale.UK)
+                        "Last run: ${d.format(s.lastRun)}" + (s.tookSeconds?.let { if (it > 0) " (took $it s)" else " (took under a second)" } ?: "") +
+                            if (days > 0) ". Next: first start-up after ${d.format(s.lastRun + days * 86_400_000L)}."
+                            else ". Off: use Run Now once in a while."
+                    }
+                }
+            }
+        }
+    }
+
+    private fun setClean(days: Int) {
+        cleanSwitch.isEnabled = false
+        thread(isDaemon = true) {
+            val err = StorageClean.set(days)
+            if (err == null) StorageClean.save(prefs, days)
+            activity.runOnUiThread {
+                if (err != null) toast("Could not change it: $err")
+                loadClean()
+            }
+        }
+    }
+
+    private fun chooseCleanOften() {
+        android.app.AlertDialog.Builder(activity)
+            .setTitle("Run at Start-up Every")
+            .setItems(StorageClean.CHOICES.map { it.second }.toTypedArray()) { _, which ->
+                setClean(StorageClean.CHOICES[which].first)
+            }.show()
+    }
+
+    private fun runClean() {
+        android.app.AlertDialog.Builder(activity)
+            .setTitle("Run Storage Clean-up Now?")
+            .setMessage("It takes about a minute. The Pi may be slow and music may skip. Leave the ignition on until it has finished.")
+            .setPositiveButton("Run Now") { _, _ -> StorageClean.run(activity) }
+            .setNegativeButton("Cancel", null).show()
     }
 
     // ----- boot animation -----
@@ -585,10 +675,10 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
             addView(text(title, 18f, bold = true))
             addView(text(hint, 14f, dim = true))
         }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        val v = text("$value $unit", 22f, bold = true).apply { gravity = Gravity.CENTER }
+        val v = text("$value $unit".trim(), 22f, bold = true).apply { gravity = Gravity.CENTER }
         fun change(d: Int) {
             val n = (value + d).coerceIn(min, max)
-            if (n != value) { value = n; v.text = "$n $unit"; save(n) }
+            if (n != value) { value = n; v.text = "$n $unit".trim(); save(n) }
         }
         addView(button("−") { change(-step) }, LinearLayout.LayoutParams(dp(64), dp(52)))
         addView(v, LinearLayout.LayoutParams(dp(96), WRAP_CONTENT))
@@ -680,6 +770,7 @@ class StartupSoundPanel(activity: Activity) : Panel(activity) {
         const val REQUEST_FILE = 41
         const val REQUEST_ANIM = 42
         const val SOUNDS_FOLDER = "Sounds"
+        const val CLEAN_HINT = "Tidies the SD card's free space. Each time it runs, that start-up takes about a minute longer."
         const val FAST_HINT = "Stops the Pi sending its start-up log to the serial port. Takes effect at the next start-up."
         const val MAX_FILE_BYTES = 20L * 1024 * 1024
     }

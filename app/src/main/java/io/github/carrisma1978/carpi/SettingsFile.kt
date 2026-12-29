@@ -7,6 +7,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import io.github.carrisma1978.carpi.power.CarConf
 import io.github.carrisma1978.carpi.startup.BootApps
+import io.github.carrisma1978.carpi.startup.StorageClean
 
 /**
  * Export / Import settings, as in CarPi Radio: a plain text file, one setting per line,
@@ -75,6 +76,7 @@ object SettingsFile {
         val ed = Prefs(ctx).edit()
         val conf = mutableMapOf<String, Int>()
         var bootApps = false
+        var storageClean = false
         val bootOff = mutableSetOf<String>()
         for (raw in text.lines()) {
             val line = raw.trim()
@@ -97,7 +99,7 @@ object SettingsFile {
                     "l" -> { ed.putLong(key, value.trim().toLong()); n++ }
                     "f" -> { ed.putFloat(key, value.trim().toFloat()); n++ }
                     "b" -> { ed.putBoolean(key, value.trim() == "1"); n++ }
-                    "s" -> { ed.putString(key, unesc(value)); n++ }
+                    "s" -> { ed.putString(key, unesc(value)); n++; if (key == StorageClean.KEY) storageClean = true }
                     "set" -> {
                         val items = if (value.isEmpty()) emptySet()
                             else value.split('|').map { unesc(it.replace("\\p", "|")) }.toSet()
@@ -113,6 +115,7 @@ object SettingsFile {
             confError = CarConf.save(merged)
             if (confError == null) n += conf.size
         }
+        if (storageClean) StorageClean.applySaved(Prefs(ctx))
         // Only when the file has the list (older files leave Start-up apps as they are).
         if (bootApps) n += BootApps.applyImported(ctx, bootOff)
         return Result(n, confError)

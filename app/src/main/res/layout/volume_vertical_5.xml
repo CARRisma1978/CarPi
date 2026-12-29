@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:maxLines="1"
-            android:text="50 %"
+            android:text="13"
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -49,7 +49,7 @@
             android:layout_height="0dp"
             android:layout_marginTop="4dp"
             android:layout_weight="2.0"
-            android:contentDescription="Volume 100 %"
+            android:contentDescription="Volume 25"
             android:scaleType="fitXY"
             android:src="@drawable/vol_block_v"
             android:tint="#3A4057" />
@@ -58,7 +58,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="2.0"
-            android:contentDescription="Volume 80 %"
+            android:contentDescription="Volume 20"
             android:scaleType="fitXY"
             android:src="@drawable/vol_block_v"
             android:tint="#3A4057" />
@@ -67,7 +67,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="2.0"
-            android:contentDescription="Volume 60 %"
+            android:contentDescription="Volume 15"
             android:scaleType="fitXY"
             android:src="@drawable/vol_block_v"
             android:tint="#C2185B" />
@@ -76,7 +76,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="2.0"
-            android:contentDescription="Volume 40 %"
+            android:contentDescription="Volume 10"
             android:scaleType="fitXY"
             android:src="@drawable/vol_block_v"
             android:tint="#C2185B" />
@@ -85,7 +85,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="2.0"
-            android:contentDescription="Volume 20 %"
+            android:contentDescription="Volume 5"
             android:scaleType="fitXY"
             android:src="@drawable/vol_block_v"
             android:tint="#C2185B" />

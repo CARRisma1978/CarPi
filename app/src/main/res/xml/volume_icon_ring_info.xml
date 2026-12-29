@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/volume_icon_ring_info_text"
+    android:initialLayout="@layout/volume_icon"
+    android:minWidth="56dp"
+    android:minHeight="56dp"
+    android:previewLayout="@layout/volume_preview_ring"
+    android:resizeMode="horizontal|vertical"
+    android:minResizeWidth="56dp"
+    android:minResizeHeight="56dp"
+    android:targetCellWidth="1"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

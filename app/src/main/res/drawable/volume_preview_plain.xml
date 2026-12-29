@@ -6,14 +6,16 @@
     <path android:fillColor="#FF263050" android:pathData="M5,70 h20 a2,2 0 0 1 2,2 v7 a2,2 0 0 1 -2,2 h-20 a2,2 0 0 1 -2,-2 v-7 a2,2 0 0 1 2,-2 z" />
     <path android:fillColor="#FFFFFFFF" android:pathData="M11,74 h2.5 l3,-2.5 v8 l-3,-2.5 h-2.5 z" />
     <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.4" android:strokeLineCap="round" android:pathData="M19,73.5 a3,3 0 0 1 0,4" />
-    <path android:fillColor="#FF3A4057" android:pathData="M4,3.0 h22 a1,1 0 0 1 1,1 v3.5999999999999996 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-3.5999999999999996 a1,1 0 0 1 1,-1 z" />
-    <path android:fillColor="#FF3A4057" android:pathData="M4,9.6 h22 a1,1 0 0 1 1,1 v3.5999999999999996 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-3.5999999999999996 a1,1 0 0 1 1,-1 z" />
-    <path android:fillColor="#FF3A4057" android:pathData="M4,16.2 h22 a1,1 0 0 1 1,1 v3.5999999999999996 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-3.5999999999999996 a1,1 0 0 1 1,-1 z" />
-    <path android:fillColor="#FF3A4057" android:pathData="M4,22.8 h22 a1,1 0 0 1 1,1 v3.5999999999999996 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-3.5999999999999996 a1,1 0 0 1 1,-1 z" />
-    <path android:fillColor="#FF3A4057" android:pathData="M4,29.4 h22 a1,1 0 0 1 1,1 v3.5999999999999996 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-3.5999999999999996 a1,1 0 0 1 1,-1 z" />
-    <path android:fillColor="#FFC2185B" android:pathData="M4,36.0 h22 a1,1 0 0 1 1,1 v3.5999999999999996 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-3.5999999999999996 a1,1 0 0 1 1,-1 z" />
-    <path android:fillColor="#FFC2185B" android:pathData="M4,42.6 h22 a1,1 0 0 1 1,1 v3.5999999999999996 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-3.5999999999999996 a1,1 0 0 1 1,-1 z" />
-    <path android:fillColor="#FFC2185B" android:pathData="M4,49.2 h22 a1,1 0 0 1 1,1 v3.5999999999999996 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-3.5999999999999996 a1,1 0 0 1 1,-1 z" />
-    <path android:fillColor="#FFC2185B" android:pathData="M4,55.8 h22 a1,1 0 0 1 1,1 v3.5999999999999996 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-3.5999999999999996 a1,1 0 0 1 1,-1 z" />
-    <path android:fillColor="#FFC2185B" android:pathData="M4,62.4 h22 a1,1 0 0 1 1,1 v3.5999999999999996 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-3.5999999999999996 a1,1 0 0 1 1,-1 z" />
+    <path android:fillColor="#FF3A4057" android:pathData="M4,3.00 h22 a1,1 0 0 1 1,1 v2.50 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-2.50 a1,1 0 0 1 1,-1 z" />
+    <path android:fillColor="#FF3A4057" android:pathData="M4,8.50 h22 a1,1 0 0 1 1,1 v2.50 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-2.50 a1,1 0 0 1 1,-1 z" />
+    <path android:fillColor="#FF3A4057" android:pathData="M4,14.00 h22 a1,1 0 0 1 1,1 v2.50 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-2.50 a1,1 0 0 1 1,-1 z" />
+    <path android:fillColor="#FF3A4057" android:pathData="M4,19.50 h22 a1,1 0 0 1 1,1 v2.50 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-2.50 a1,1 0 0 1 1,-1 z" />
+    <path android:fillColor="#FF3A4057" android:pathData="M4,25.00 h22 a1,1 0 0 1 1,1 v2.50 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-2.50 a1,1 0 0 1 1,-1 z" />
+    <path android:fillColor="#FF7E2C59" android:pathData="M4,30.50 h22 a1,1 0 0 1 1,1 v2.50 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-2.50 a1,1 0 0 1 1,-1 z" />
+    <path android:fillColor="#FFC2185B" android:pathData="M4,36.00 h22 a1,1 0 0 1 1,1 v2.50 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-2.50 a1,1 0 0 1 1,-1 z" />
+    <path android:fillColor="#FFC2185B" android:pathData="M4,41.50 h22 a1,1 0 0 1 1,1 v2.50 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-2.50 a1,1 0 0 1 1,-1 z" />
+    <path android:fillColor="#FFC2185B" android:pathData="M4,47.00 h22 a1,1 0 0 1 1,1 v2.50 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-2.50 a1,1 0 0 1 1,-1 z" />
+    <path android:fillColor="#FFC2185B" android:pathData="M4,52.50 h22 a1,1 0 0 1 1,1 v2.50 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-2.50 a1,1 0 0 1 1,-1 z" />
+    <path android:fillColor="#FFC2185B" android:pathData="M4,58.00 h22 a1,1 0 0 1 1,1 v2.50 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-2.50 a1,1 0 0 1 1,-1 z" />
+    <path android:fillColor="#FFC2185B" android:pathData="M4,63.50 h22 a1,1 0 0 1 1,1 v2.50 a1,1 0 0 1 -1,1 h-22 a1,1 0 0 1 -1,-1 v-2.50 a1,1 0 0 1 1,-1 z" />
 </vector>

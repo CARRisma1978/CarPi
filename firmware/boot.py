@@ -3,7 +3,11 @@
 #
 # Copy this file to the board last: after the next restart the CIRCUITPY
 # drive no longer appears. To get it back, stop code.py over USB serial
-# (Ctrl+C), then: import os; os.remove("/boot.py"), and replug the board.
+# (Ctrl+C, then Enter) and type:
+#   import os, microcontroller
+#   os.rename('/boot.py', '/boot_hide.py')
+#   microcontroller.reset()
+# If that ever fails: hold BOOTSEL while plugging in and set the board up again.
 
 import storage
 import supervisor
