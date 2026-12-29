@@ -19,7 +19,9 @@ import io.github.carrisma1978.carpi.Prefs
 import io.github.carrisma1978.carpi.R
 import io.github.carrisma1978.carpi.display.DimTileService
 import io.github.carrisma1978.carpi.display.Dimmer
+import io.github.carrisma1978.carpi.display.PickerFix
 import io.github.carrisma1978.carpi.night.NightMode
+import kotlin.concurrent.thread
 
 /**
  * Display: screen dim on/off, the two brightness levels (USB backlight), and what
@@ -32,6 +34,9 @@ class DisplayPanel(activity: Activity) : Panel(activity) {
     private lateinit var dimBar: LevelBar
     private lateinit var normalBar: LevelBar
     private lateinit var message: TextView
+    private lateinit var pickerSwitch: Switch
+    private lateinit var pickerText: TextView
+    @Volatile private var shown = false
 
     override fun createView(): View = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
@@ -87,6 +92,59 @@ class DisplayPanel(activity: Activity) : Panel(activity) {
         addView(optionSwitch("Dark Theme", prefs.nightDark) {
             prefs.nightDark = it; NightMode.onOptionChanged(activity, dark = it)
         })
+
+        // Android's own wallpaper page (fixed by the script)
+        addView(text("Wallpaper", 18f, bold = true).apply { setPadding(0, dp(28), 0, dp(4)) })
+        pickerSwitch = optionSwitch("Wallpaper Picker Fix", false) { setPickerFix(it) }.apply { isEnabled = false }
+        addView(pickerSwitch)
+        addView(text("Shows the missing pictures in Android's Wallpaper and style page.", 14f, dim = true))
+        pickerText = text("", 16f).apply { setPadding(0, dp(6), 0, 0) }
+        addView(pickerText)
+    }
+
+    private fun setPickerFix(on: Boolean) {
+        pickerSwitch.isEnabled = false
+        pickerLine(if (on) "Switching on…" else "Switching off…")
+        thread {
+            val err = PickerFix.set(on)
+            if (err == null) watchPicker()
+            else activity.runOnUiThread { pickerLine(err, bad = true); pickerSwitch.isEnabled = true }
+        }
+    }
+
+    /** Shows the fix's state, and keeps looking until the script has done what was asked. */
+    private fun watchPicker() {
+        val end = System.currentTimeMillis() + 60_000
+        while (shown) {
+            val st = PickerFix.status()
+            val timeUp = System.currentTimeMillis() > end
+            activity.runOnUiThread { showPicker(st, timeUp) }
+            if (st.settled || timeUp) return
+            Thread.sleep(1000)
+        }
+    }
+
+    private fun showPicker(st: PickerFix.Status, timeUp: Boolean) {
+        if (pickerSwitch.isChecked != st.wanted) {
+            pickerSwitch.setOnCheckedChangeListener(null)
+            pickerSwitch.isChecked = st.wanted
+            pickerSwitch.setOnCheckedChangeListener { _, on -> setPickerFix(on) }
+        }
+        val usable = st.state != PickerFix.State.NO_FIT && st.state != PickerFix.State.NEEDS_SCRIPT
+        pickerSwitch.isEnabled = usable && (st.settled || timeUp)
+        when {
+            st.state == PickerFix.State.NEEDS_SCRIPT -> pickerLine("Tap Update Script on the Fan & Power page first.")
+            st.state == PickerFix.State.NO_FIT -> pickerLine("Doesn't fit this version of Android.")
+            st.state == PickerFix.State.FAILED -> pickerLine("Could not be switched on.", bad = true)
+            timeUp && !st.settled -> pickerLine("No answer from the script. See the Fan & Power page.", bad = true)
+            !st.settled -> pickerLine(if (st.wanted) "Switching on…" else "Switching off…")
+            else -> pickerLine(if (st.wanted) "Working" else "Off")
+        }
+    }
+
+    private fun pickerLine(s: String, bad: Boolean = false) {
+        pickerText.text = s
+        pickerText.setTextColor(activity.getColor(if (bad) R.color.bad else R.color.text_dim))
     }
 
     private fun optionSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) = Switch(activity).apply {
@@ -185,9 +243,12 @@ class DisplayPanel(activity: Activity) : Panel(activity) {
     override fun onShown() {
         syncFromPrefs()
         prefs.listen(prefsListener)
+        shown = true
+        thread { watchPicker() }
     }
 
     override fun onHidden() {
         prefs.unlisten(prefsListener)
+        shown = false
     }
 }

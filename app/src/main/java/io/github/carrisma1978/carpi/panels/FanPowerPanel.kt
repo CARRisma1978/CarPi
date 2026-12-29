@@ -110,7 +110,7 @@ class FanPowerPanel(activity: Activity) : Panel(activity) {
         addView(modeHint)
 
         addView(text("Settings", 18f, bold = true).apply { setPadding(0, dp(20), 0, dp(4)) })
-        for (s in CarConf.SETTINGS) if (s.key != "FAN_MODE") addView(settingRow(s).also { rowViews[s.key] = it })
+        for (s in CarConf.SETTINGS) if (s.key !in CarConf.NO_ROW) addView(settingRow(s).also { rowViews[s.key] = it })
 
         message = text("", 16f).apply { setPadding(0, dp(12), 0, 0) }
         addView(message)
@@ -123,7 +123,7 @@ class FanPowerPanel(activity: Activity) : Panel(activity) {
             // The fan mode is saved as soon as it is picked, so these leave it alone.
             addView(button("Undo Changes") { values.putAll(saved); refreshValues() })
             addView(button("Defaults") {
-                values.putAll(CarConf.defaults() - "FAN_MODE"); refreshValues()
+                values.putAll(CarConf.defaults() - CarConf.NO_ROW); refreshValues()
             })
         })
     }

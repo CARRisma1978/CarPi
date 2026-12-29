@@ -28,7 +28,12 @@ object CarConf {
         Setting("POLL", "Ignition Check Every", "s", "Time between ignition checks", 2, 1, 10, 1),
         // Shown as the Off / On / Auto buttons, not as a +/- row.
         Setting("FAN_MODE", "Fan", "", "0 off, 1 always on, 2 auto", 2, 0, 2, 1),
+        // The switch on the Display page (PickerFix).
+        Setting("PICKER_FIX", "Wallpaper Picker Fix", "", "0 off, 1 on", 0, 0, 1, 1),
     )
+
+    /** Settings without a +/- row on the Fan & Power page. */
+    val NO_ROW = setOf("FAN_MODE", "PICKER_FIX")
 
     const val MODE_OFF = 0
     const val MODE_ON = 1
@@ -85,7 +90,7 @@ object CarConf {
     }
 
     /** Same order as the script writes its defaults. */
-    private val ORDER = listOf("DELAY", "POLL", "FAN_ON", "FAN_OFF", "FAN_MIN_RUN", "FAN_CHECK", "FAN_MODE")
+    private val ORDER = listOf("DELAY", "POLL", "FAN_ON", "FAN_OFF", "FAN_MIN_RUN", "FAN_CHECK", "FAN_MODE", "PICKER_FIX")
 
     /** Asks the script for a 10 s fan run. Returns an error or null. */
     fun testFan(): String? {

@@ -21,6 +21,9 @@
 #  - Boot animation: once Android has started, unmounts the animation chosen in the
 #    CarPi app. Left mounted, it stops Android closing its storage cleanly at
 #    shutdown, and the next start-up is held up by a repair.
+#  - Wallpaper picker (PICKER_FIX 1): Android's Wallpaper and style page measures its
+#    pictures as 0 wide on this screen. A copy of the picker in memory gets that one
+#    step switched off and stands in for the original, which is never changed.
 #  - RTC: saves the system time to the CarPiHAT clock chip before shutdown.
 #
 # Settings come from CONF (/data/adb/carpi/carpi.conf), edited by the CarPi
@@ -29,6 +32,7 @@
 # below. If the file is missing, it is created with the defaults.
 #
 # Changes:
+#  29 Dec 2026: PICKER_FIX, the Wallpaper and style page's missing pictures.
 #  23 Dec 2026: boot animation file released after start-up.
 #  18 Dec 2026: FAN_MODE (Off / On / Auto) and the Test fan run (FAN_TEST).
 #  15 Dec 2026: settings read from CONF; installed by the CarPi app.
@@ -68,6 +72,7 @@ DEF_FAN_OFF=40      # fan OFF below this CPU temperature, C          (25-80, bel
 DEF_FAN_MIN_RUN=120 # once on, the fan runs at least this many s     (0-600)
 DEF_FAN_CHECK=15    # seconds between temperature checks             (5-120)
 DEF_FAN_MODE=2      # 0 = fan off, 1 = fan always on, 2 = auto       (0-2)
+DEF_PICKER_FIX=0    # 1 = fix Android's wallpaper picker              (0-1)
 
 CONF_DIR=/data/adb/carpi
 CONF=$CONF_DIR/carpi.conf
@@ -94,6 +99,7 @@ write_default_conf() {
         echo "FAN_MIN_RUN=$DEF_FAN_MIN_RUN"
         echo "FAN_CHECK=$DEF_FAN_CHECK"
         echo "FAN_MODE=$DEF_FAN_MODE"
+        echo "PICKER_FIX=$DEF_PICKER_FIX"
     } > "$CONF.tmp" && mv "$CONF.tmp" "$CONF"
     chmod 600 "$CONF"
     log "created $CONF with defaults"
@@ -110,6 +116,7 @@ load_conf() {
     # The file is parsed line by line (never run as a script).
     n_delay=$DEF_DELAY; n_poll=$DEF_POLL; n_on=$DEF_FAN_ON; n_off=$DEF_FAN_OFF
     n_run=$DEF_FAN_MIN_RUN; n_check=$DEF_FAN_CHECK; n_mode=$DEF_FAN_MODE
+    n_picker=$DEF_PICKER_FIX
     bad=""
     if [ -f "$CONF" ]; then
         while IFS='=' read -r key val || [ -n "$key" ]; do
@@ -124,6 +131,7 @@ load_conf() {
                 FAN_MIN_RUN) if in_range "$val" 0 600;  then n_run=$val;   else bad="$bad $key"; fi ;;
                 FAN_CHECK)   if in_range "$val" 5 120;  then n_check=$val; else bad="$bad $key"; fi ;;
                 FAN_MODE)    if in_range "$val" 0 2;    then n_mode=$val;  else bad="$bad $key"; fi ;;
+                PICKER_FIX)  if in_range "$val" 0 1;    then n_picker=$val; else bad="$bad $key"; fi ;;
                 *) bad="$bad $key" ;;
             esac
         done < "$CONF"
@@ -134,8 +142,9 @@ load_conf() {
     fi
     DELAY=$n_delay; POLL=$n_poll; FAN_ON=$n_on; FAN_OFF=$n_off
     FAN_MIN_RUN=$n_run; FAN_CHECK=$n_check; FAN_MODE=$n_mode
+    PICKER_FIX=$n_picker
     [ -n "$bad" ] && log "WARNING: bad settings in $CONF (defaults used):$bad"
-    log "settings: DELAY=$DELAY POLL=$POLL FAN_ON=$FAN_ON FAN_OFF=$FAN_OFF FAN_MIN_RUN=$FAN_MIN_RUN FAN_CHECK=$FAN_CHECK FAN_MODE=$FAN_MODE"
+    log "settings: DELAY=$DELAY POLL=$POLL FAN_ON=$FAN_ON FAN_OFF=$FAN_OFF FAN_MIN_RUN=$FAN_MIN_RUN FAN_CHECK=$FAN_CHECK FAN_MODE=$FAN_MODE PICKER_FIX=$PICKER_FIX"
 }
 
 conf_stamp() {
@@ -351,6 +360,83 @@ release_anim() {
     done
 }
 
+# ---------- wallpaper picker ----------
+
+# Only for this exact picker: any other (after a KonstaKANG update) is left alone.
+PICKER=/system/system_ext/priv-app/ThemePicker/ThemePicker.apk
+PICKER_PKG=com.android.wallpaper
+PICKER_SIZE=49200578
+PICKER_MD5=3cd234f2705fada55aa62032c6152179
+PICKER_FIXED_MD5=ed9d9db3decc3b1c4692739324984d38
+PICKER_COPY=/dev/carpi_picker.apk   # in memory: nothing on the SD card is held open
+PICKER_STATE=/dev/carpi_picker      # on / applying / off / nofit / failed, for the app
+PICKER_LOCK=/dev/carpi_picker.lock
+
+picker_mounted() {
+    nsenter -t 1 -m -- grep -q " $PICKER " /proc/mounts
+}
+
+picker_put() {
+    # $1 = position in the file, $2 = the new bytes
+    printf "$2" | dd of=$PICKER_COPY bs=1 seek="$1" conv=notrunc 2>/dev/null
+}
+
+picker_md5() {
+    md5sum "$1" 2>/dev/null | cut -d' ' -f1
+}
+
+picker_on() {
+    if picker_mounted; then echo on > $PICKER_STATE; return; fi
+    echo applying > $PICKER_STATE
+    # just started up: let the home screen and the other apps go first
+    [ "$(uptime_s)" -lt 120 ] && sleep 20
+    if [ "$(picker_md5 $PICKER)" != "$PICKER_MD5" ]; then
+        echo nofit > $PICKER_STATE
+        log "wallpaper picker: not the version this fix is for - left alone"
+        return
+    fi
+    cp $PICKER $PICKER_COPY
+    # WallpaperPickerEntry$1.run() returns at once; the rest are checksums.
+    picker_put 24347218 '\017\136\324\135'
+    picker_put 24347260 '\122\221\122\051\021\275\123\001\164\046\131\357\304\140\212\316\167\344\241\270\075\070\253\012'
+    picker_put 28461148 '\016\000\000\000'
+    picker_put 49044843 '\017\136\324\135'
+    chown 0:0 $PICKER_COPY
+    chmod 644 $PICKER_COPY
+    chcon u:object_r:system_file:s0 $PICKER_COPY
+    if [ "$(picker_md5 $PICKER_COPY)" = "$PICKER_FIXED_MD5" ] &&
+            nsenter -t 1 -m -- mount -o bind $PICKER_COPY $PICKER; then
+        /system/bin/am force-stop $PICKER_PKG >/dev/null 2>&1
+        echo on > $PICKER_STATE
+        log "wallpaper picker fix on"
+    else
+        rm -f $PICKER_COPY
+        echo failed > $PICKER_STATE
+        log "WARNING: could not apply the wallpaper picker fix"
+    fi
+}
+
+picker_off() {
+    if picker_mounted; then
+        /system/bin/am force-stop $PICKER_PKG >/dev/null 2>&1
+        nsenter -t 1 -m -- umount $PICKER 2>/dev/null || nsenter -t 1 -m -- umount -l $PICKER
+        log "wallpaper picker fix off"
+    fi
+    rm -f $PICKER_COPY
+    if [ "$(stat -c %s $PICKER)" = "$PICKER_SIZE" ]; then echo off; else echo nofit; fi > $PICKER_STATE
+}
+
+picker_check() {
+    # In the background, one at a time, so the ignition check is never held up.
+    [ "$PICKER_FIX" != "$picker_last" ] || return 0
+    mkdir $PICKER_LOCK 2>/dev/null || return 0
+    picker_last=$PICKER_FIX
+    {
+        if [ "$PICKER_FIX" = "1" ]; then picker_on; else picker_off; fi
+        rmdir $PICKER_LOCK
+    } &
+}
+
 # ---------- main loop ----------
 
 watch_car() {
@@ -398,6 +484,8 @@ watch_car() {
     fi
 
     release_anim &
+    rmdir $PICKER_LOCK 2>/dev/null   # left by a copy of this script that was stopped
+    picker_last=""
 
     last_lights=""
     lights_seen=""
@@ -456,6 +544,7 @@ watch_car() {
 
         fan_check
         wifi_check
+        picker_check
 
         sleep $POLL
     done
