@@ -16,6 +16,7 @@ enum class SwcAction(val label: String) {
     LAUNCH("Open an App…"),
     NAV("Open Navigation App"),
     SWITCH("Switch Between Apps"),
+    VOICE("Voice Assistant"),
     HOME("Home"),
     BACK("Back"),
     DIM("Screen Dim On/Off"),

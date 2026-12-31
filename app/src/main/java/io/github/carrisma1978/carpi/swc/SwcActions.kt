@@ -32,6 +32,8 @@ object SwcActions {
             SwcAction.LAUNCH -> launch(ctx, app)
             SwcAction.NAV -> launch(ctx, SwcConfig.navApp(Prefs(ctx)).ifEmpty { SwcConfig.GOOGLE_MAPS })
             SwcAction.SWITCH -> worker.execute { switchApps(ctx) }
+            // This intent opens the assistant already listening; the assist key only opens its text box.
+            SwcAction.VOICE -> worker.execute { Root.run("am start -a android.speech.action.VOICE_SEARCH_HANDS_FREE") }
             SwcAction.HOME -> worker.execute { Root.run("input keyevent 3") }
             SwcAction.BACK -> worker.execute { Root.run("input keyevent 4") }
             SwcAction.DIM -> Dimmer.setOn(ctx, !Prefs(ctx).dimOn)
